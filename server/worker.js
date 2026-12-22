@@ -30,6 +30,9 @@ export default {
     const u = new URL(q.url), p = u.pathname; if (!p.startsWith('/api/')) return env.ASSETS.fetch(q); if (q.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
       if (p === '/api/flight' && q.method === 'POST') return await flight(q, env); let m;
+      if ((p === '/api/save' || p === '/api/load') && q.method === 'POST') { const raw = await q.text(); if (raw.length > 60000) return J({ error: 'too big' }, 413); let b; try { b = JSON.parse(raw); } catch { return J({ error: 'bad json' }, 400); } if (!/^[A-HJ-NP-Z2-9]{12}$/.test(b?.code || '')) return J({ error: 'bad code' }, 400);   // the code is the only key to a save
+        if (p === '/api/load') { const r = await env.DB.prepare('SELECT data,at FROM saves WHERE code=?').bind(b.code).first(); return r ? J(r, 200, { 'cache-control': 'no-store' }) : J({ error: 'none' }, 404); }
+        if (typeof b.data !== 'string' || b.data[0] !== '{') return J({ error: 'bad save' }, 400); await env.DB.prepare('INSERT INTO saves (code,data,at) VALUES (?1,?2,?3) ON CONFLICT(code) DO UPDATE SET data=?2, at=?3').bind(b.code, b.data, Date.now()).run(); return J({ ok: 1 }); }
       if (m = p.match(/^\/api\/day\/(\d+)$/)) { const d = +m[1]; if (d > dayNumber()) return J({ error: 'not yet' }, 404); const pid = u.searchParams.get('pid'); return J(await board(env, d, pid), 200, { 'cache-control': pid ? 'no-store' : 'public, max-age=20' }); }
       // ---- the video studio's private door ----
       if (m = p.match(/^\/api\/studio\/(\d+)$/)) { if (!auth(q, env)) return J({ error: 'no' }, 401); const d = +m[1];
@@ -38,5 +41,5 @@ export default {
       return J({ error: 'not found' }, 404);
     } catch (e) { console.error(e); return J({ error: 'server' }, 500); }
   },
-  async scheduled(_, env) { const d = dayNumber(); await env.DB.prepare('UPDATE flights SET log=NULL WHERE day<? AND log IS NOT NULL').bind(d - 14).run(); },  // keep two weeks of recordings
+  async scheduled(_, env) { const d = dayNumber(); await env.DB.prepare('UPDATE flights SET log=NULL WHERE day<? AND log IS NOT NULL').bind(d - 14).run(); await env.DB.prepare('DELETE FROM saves WHERE at<?').bind(Date.now() - 400 * 864e5).run(); },  // keep two weeks of recordings
 };

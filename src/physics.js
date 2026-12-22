@@ -29,7 +29,7 @@ export class Flight {
     this.vel = [0, -Math.sin(g) * gsV, -Math.cos(g) * gsV + this.windBase[2]];
     this.roll = 0; this.pitch = (this.aoaFor(V) - gs + .6) * D; this.pr = 0; this.rr = 0; this.yr = 0;
     this.lever = f.glider ? .35 : .5; this.spool = this.lever; this.brk = 0;
-    this.onGround = false; this.noseDown = false; this.spoil = 0; this.chute = 0; this.gear = 1; this.touch = null; this.bounces = 0;
+    this.onGround = false; this.noseDown = false; this.spoil = 0; this.chute = 0; this.gear = 1; this.touch = null; this.bounces = 0; this.rookie = false;
     this.wire = 0; this.done = false; this.result = null; this.events = []; this.nz = 1; this.offRwy = false; this.maxDev = 0; this.manual = false; this.vs = this.vel[1];
     this.heave = 0; this.comp = 0; this.bolter = false; this.alpha = f.aoa * D; this.ias = V; this.kt = V / KT; this.agl = this.pos[1] - f.gearH - this.deck; this.gs = V;
   }
@@ -70,9 +70,10 @@ export class Flight {
       if (agl < f.span * .13 + 3 && !f.noflare) lever *= .25;
     } else if (!c.autoT && !this.onGround) this.manual = true;
     if (this.onGround && !f.noflare && c.brake > 0) lever = 0;
+    if (this.sc.dead) lever = 0; if (c.rookie) this.rookie = true;
     this.lever = lever;
     this.spool += (lever - this.spool) * (1 - Math.exp(-dt * (this.sc.day === 1 ? f.engine === 'prop' ? 2.6 : f.mil ? 1.8 : 1.15 : (RESP[f.id] || 1) * (f.engine === 'prop' ? 1 : .55 + .9 * this.spool))));   // a big fan is slow to wake up from idle, a piston answers at once
-    let T = thOf(this.spool); if (f.engine === 'prop' && this.sc.day !== 1) T -= .035 * (1 - this.spool) ** 3 * Math.min(1, V / 40); const sb = f.glider ? 1 - lever : 0;
+    let T = thOf(this.spool); if (this.sc.dead) T = 0; if (f.engine === 'prop' && this.sc.day !== 1) T -= .035 * (1 - this.spool) ** 3 * Math.min(1, V / 40); const sb = f.glider ? 1 - lever : 0;
     const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? .12 * (sb - .5) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
     const lift = qn * cl, side = -be * qn * 2.6; this.nz = lift;
     const acc = [0, 1, 2].map(i => G * (L[i] / Ll * lift - wdir[i] * dr + F[i] * T + R[i] * side)); acc[1] -= G;
@@ -118,9 +119,9 @@ export class Flight {
       const rd = Math.abs(this.roll) / D, pd = this.pitch / D;
       if (!car && g < -1.5) return this.crash('Into the water');
       if (!car && Math.abs(g) > 2) return this.crash('Hit terrain');
-      if (sink > f.crash) return this.crash(`Hit at ${Math.round(sink * 196.85)} ft/min`);
-      if (pd < -2.2) return this.crash('Nose gear first'); if (rd > (f.span > 40 ? 11 : 15)) return this.crash('Wingtip strike');
-      if (pd > (f.id === 'sst' || f.mil ? 17 : f.len > 60 ? 11 : 13.5)) return this.crash('Tail strike');
+      const ez = this.rookie ? 1 : 0; if (sink > f.crash * (1 + ez * .7)) return this.crash(`Hit at ${Math.round(sink * 196.85)} ft/min`);
+      if (pd < -2.2 - ez * 2.5) return this.crash('Nose gear first'); if (rd > (f.span > 40 ? 11 : 15) + ez * 6) return this.crash('Wingtip strike');
+      if (pd > (f.id === 'sst' || f.mil ? 17 : f.len > 60 ? 11 : 13.5) + ez * 3) return this.crash('Tail strike');
       if (!onR && Math.abs(this.pos[0]) > this.site.W / 2 + 70) return this.crash('Missed the runway');
       const first = !this.touch;
       if (first) this.touch = { x: this.pos[0], z: mz, sink, fpm: sink * 196.85, kt: this.ias / KT, roll: this.roll / D, pitch: pd, crab: this.hdg / D, on: onR, t: this.t };
@@ -164,7 +165,7 @@ export class Flight {
   finish(how, why) { if (this.done) return; this.done = true; this.result = score(this, how, why); }
 }
 export function score(fl, how, why) {
-  const f = fl.f, T = fl.touch, r = { how, why, parts: [], total: 0, manual: fl.manual || !f.tw, touch: T, wire: fl.wire };
+  const f = fl.f, T = fl.touch, r = { how, why, parts: [], total: 0, manual: fl.manual || !f.tw || !!fl.rookie, touch: T, wire: fl.wire };
   const add = (label, pts, max, val) => { pts = Math.round(clamp(pts, 0, max)); r.parts.push({ label, pts, max, val }); r.total += pts; };
   if (how === 'crash') { r.title = 'Crash'; return r; }
   if (how === 'waveoff') { r.title = 'Missed approach'; return r; }
@@ -184,6 +185,7 @@ export function score(fl, how, why) {
     if (!T.on || fl.offRwy) { r.total = Math.round(r.total * .55); r.flag = 'Left the runway: score cut 45%'; }
   }
   if (!r.manual) { r.total = Math.round(r.total * .95); r.flag2 = 'Autothrottle: 5% off'; }
+  if (fl.rookie) { r.total = Math.round(r.total * .85); r.flag2 = 'Rookie: 15% off'; }
   const t = r.total; r.title = how === 'overrun' ? 'Overrun' : t >= 930 ? 'Greaser' : t >= 820 ? 'Beautiful landing' : t >= 680 ? 'Solid landing' : t >= 480 ? 'Firm arrival' : 'Any landing you walk away from';
   return r;
 }
