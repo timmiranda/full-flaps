@@ -55,7 +55,7 @@ Flight recordings are deleted after 14 days. Put that in the privacy policy the 
 ## Music and the ending
 
 Every video has background music that `studio/music.py` writes and plays itself, so it is free to use and there is nothing to credit.
-The three tracks are departure, afterburner and golden, and the track changes every day. Change the list or the loudness
+Departure and afterburner take turns, one each day. A third, golden, is there if you want something mellow. Change the list or the loudness
 at `TRACKS` and `VOLUME` in `studio/finish.mjs`, or add `"music": "golden"` to one film's data.
 
 Every video ends with "Play free now. Get your name on the leaderboard." The spoken line is at `END` in `studio/finish.mjs`,

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync } from 
 // The ending of every film: studio/endcard.webm (drawn by endcard.mjs) over the last picture, blurred. Set "end": false in a film's data to leave it off.
 export const END = { len: 3.75, at: .3, say: 'Play free now, and get your name on the leaderboard.' };
 // Background music, written by music.py. The track changes every day. "music": "golden" picks one for a film, "music": false leaves it off.
-export const TRACKS = ['departure', 'afterburner', 'golden'], VOLUME = .5;
+export const TRACKS = ['departure', 'afterburner'], VOLUME = .5;
 export function speak(lines, voice = 'af_heart', speed = 1.05) { const dir = mkdtempSync(join(tmpdir(), 'say-')); writeFileSync(`${dir}/lines.json`, JSON.stringify({ voice, speed, lines: lines.map(l => l.say || l) })); execFileSync('python3', [resolve(import.meta.dirname, 'voice.py'), `${dir}/lines.json`, dir], { stdio: ['ignore', 'ignore', 'inherit'] }); return { dir, len: JSON.parse(readFileSync(`${dir}/durations.json`)) }; }
 const stamp = (t) => { t = Math.max(0, t); const h = t / 3600 | 0, m = t / 60 % 60 | 0; return `${h}:${String(m).padStart(2, '0')}:${(t % 60).toFixed(2).padStart(5, '0')}`; };
 // a few words at a time, shared out by length

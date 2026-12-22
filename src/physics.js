@@ -18,7 +18,7 @@ export class Flight {
   reset() {
     this.lv = undefined; this.scan = 0; this.crashed = false; this.dv = 0; this.offRwy = false; this.beta = 0; this.wireV = 0; this.stalling = false;                  // a restart must equal a fresh start
     const f = this.f, V = (f.glider ? 285 : f.vref * 1.06) * KT, z = f.start, gs = f.glider ? 18.5 : f.gs;
-    this.t = 0; this.pos = [this.sc.offset, pathAlt(f, this.site, z) + f.gearH + this.deck, z];
+    this.t = 0; this.pos = [this.sc.offset, pathAlt(f, this.site, z) + f.gearH + this.deck + (this.sc.high || 0), z];
     const a = this.sc.windOff * D, w = this.sc.windKt * KT + (this.site.carrier ? 9 : 0);
     this.windBase = this.site.carrier ? [Math.sin(a) * this.sc.windKt * KT, 0, w] : [Math.sin(a) * w, 0, Math.cos(a) * w];
     this.wind = [...this.windBase];

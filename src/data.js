@@ -69,15 +69,23 @@ export const dayDate = (n) => new Date(EPOCH + (n - 1) * DAY + 12 * 36e5);
 
 const HEAVY = ['wide', 'jumbo', 'super', 'sst'];
 const heavyOK = (id, s) => !(HEAVY.includes(id) && !s.heavy);
-export function makeScenario(id, site, wx, tod, seed, day = 0) {
+// How far off the runway line you start. 0 lined up, 1 offset, 2 wide. Dailies get harder from Monday to Sunday.
+export const STARTS = { 0: { id: 0, name: 'Lined up' }, 1: { id: 1, name: 'Offset' }, 2: { id: 2, name: 'Wide' } };
+const WEEK = [2, 0, 0, 1, 1, 1, 2];   // Sunday first
+export const levelFor = (n, id) => n < 2 ? undefined : Math.min(WEEK[dayDate(n).getUTCDay()], { orbiter: 0, carrierjet: 1 }[id] ?? 2);   // the shuttle's pull-up is hard enough by itself
+export const startText = (sc) => { const m = Math.round(Math.abs(sc.offset) / 10) * 10; return m < 100 ? 'Lined up' : `${m} m ${sc.offset < 0 ? 'left' : 'right'} of the line${sc.high > 8 ? ', high' : sc.high < -8 ? ', low' : ''}`; };
+export function makeScenario(id, site, wx, tod, seed, day = 0, level) {
   const r = rng(seed), W = WEATHER[wx], f = FLEET[id], S = SITES[site];
   const lim = id === 'trainer' ? 13 : id === 'orbiter' ? 12 : 40;
   const wk = Math.min(lim, W.wind * (.65 + .35 * r()));
   let side = (r() < .5 ? -1 : 1) * (W.id === 'windy' ? 72 : 20 + r() * 60);   // degrees off the nose
   if (S.carrier) side *= .12;
   return { day, plane: id, site, weather: wx, time: tod, seed, windKt: Math.round(wk), windOff: side,
-    turb: W.turb * (id === 'trainer' ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), stop: stopLine(f, S, W) };
+    turb: W.turb * (id === 'trainer' ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(level > 0 ? wide(f, S, level, r) : {}) };
 }
+function wide(f, S, level, r) {   // scaled to the plane's distance out, so a small trainer gets a small detour
+  const k = f.start * (S.carrier ? .6 : f.glider ? .5 : 1), side = r() < .5 ? -1 : 1, a = level === 2 ? .125 + r() * .035 : .065 + r() * .03;
+  return { offset: Math.round(side * k * a), high: f.glider || S.carrier ? 0 : Math.round((r() < .6 ? 1 : -.6) * f.start * (level === 2 ? .009 : .006) * (.5 + r() * .5)) }; }
 // Where the stop line is painted: reachable with firm, not maximum, braking.
 export function stopLine(f, S, W) {
   if (S.carrier) return 0;
@@ -91,7 +99,7 @@ const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['trainer', 'queens
   ['orbiter', 'spaceport', 'clear', 'dawn'], ['commuter', 'innsbruck', 'windy', 'day'], ['super', 'vegas', 'clear', 'night'], ['fighter', 'keflavik', 'overcast', 'afternoon'], ['bizjet', 'tromso', 'snow', 'sunset'],
   ['wide', 'orlando', 'storm', 'afternoon'], ['airlifter', 'desert', 'windy', 'golden'], ['sst', 'london', 'fog', 'day'], ['attack', 'denver', 'clear', 'sunset'], ['wing', 'spaceport', 'scattered', 'night']];
 export function daily(n) {
-  if (n <= LAUNCH.length) return makeScenario(...LAUNCH[n - 1], 5000 + n * 31, n);
+  if (n <= LAUNCH.length) return makeScenario(...LAUNCH[n - 1], 5000 + n * 31, n, levelFor(n, LAUNCH[n - 1][0]));
   const block = Math.floor((n - 1) / 14), idx = (n - 1) % 14;
   const order = shuffle(Object.keys(FLEET), rng(9176 + block * 77));
   const sites = shuffle(Object.keys(SITES).filter(k => k !== 'carrier'), rng(4401 + block * 131));
@@ -106,5 +114,5 @@ export function daily(n) {
   if (id === 'orbiter') wx = pick(['clear', 'scattered'], r);
   if (id === 'trainer' && wx === 'storm') wx = 'scattered';
   const tod = pick(['dawn', 'day', 'afternoon', 'golden', 'sunset', 'night'], r);
-  return makeScenario(id, site, wx, tod, 5000 + n * 31, n);
+  return makeScenario(id, site, wx, tod, 5000 + n * 31, n, levelFor(n, id));
 }
