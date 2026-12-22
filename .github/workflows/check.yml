@@ -1,0 +1,20 @@
+name: Check the live game
+on:
+  workflow_run: { workflows: [Put the game online], types: [completed] }   # after every release
+  workflow_dispatch:
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { SITE: '${{ vars.SITE }}', CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright-core
+      - run: node studio/deploy.mjs prepare
+      - run: node tests/live.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots }
