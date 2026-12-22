@@ -5,7 +5,7 @@ permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     env: { AIRPORT: '${{ inputs.site }}' }
     steps:
       - uses: actions/checkout@v4
