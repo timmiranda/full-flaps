@@ -1,0 +1,8 @@
+node_modules
+www
+.wrangler
+.dev.vars
+.secrets.json
+studio/voice
+__pycache__
+*.pyc

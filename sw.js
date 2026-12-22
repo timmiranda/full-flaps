@@ -1,0 +1,5 @@
+// Offline support. Raise VERSION whenever you upload a new build.
+const VERSION = 'ff-5', FILES = ['./', 'index.html', 'style.css', 'manifest.json', ...['main', 'data', 'physics', 'world', 'aircraft', 'cockpit', 'audio', 'scores', 'online', 'terrain', 'flightlog', 'instruments', 'post'].map(f => `src/${f}.js`), 'vendor/three.module.min.js', 'vendor/three.core.min.js'];
+self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || new URL(e.request.url).pathname.startsWith('/api/')) return; e.respondWith(caches.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(k => k.put(e.request, c)); } return r; }))); });

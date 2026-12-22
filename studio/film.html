@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Full Flaps studio</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:500;src:url(../fonts/barlow-condensed-latin-500-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(../fonts/barlow-condensed-latin-700-normal.woff2)}@font-face{font-family:"B612 Mono";font-weight:700;src:url(../fonts/b612-mono-latin-700-normal.woff2)}@font-face{font-family:B612;font-weight:700;src:url(../fonts/b612-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font:500 46px/1.15 "Barlow Condensed";position:relative}canvas{position:absolute;inset:0;width:1080px;height:1920px}
+#o{position:absolute;inset:0;text-shadow:0 3px 8px #000a,0 0 40px #0006}
+.hook{position:absolute;left:70px;right:70px;top:270px;text-align:center;font-weight:700;font-size:104px;line-height:.98;text-wrap:balance}.hook small{display:block;font-weight:500;font-size:54px;margin-top:16px;line-height:1.1}
+.tag{position:absolute;transform:translate(-50%,-100%);font:700 34px B612;white-space:nowrap;background:#0d1417c9;padding:7px 14px;border-radius:7px;text-shadow:none}.tag.w{background:#ff5a1f;color:#160600;font-size:40px}
+.low{position:absolute;left:70px;right:70px;top:270px;text-align:center}.low b{display:block;font-size:120px;line-height:.92}.low p{font-size:52px;margin-top:10px}
+.card{position:absolute;left:70px;right:70px;top:300px;background:#0d1417e6;border-radius:18px;padding:44px 44px 40px;text-shadow:none}.card h2{font-size:92px;line-height:.95}.card>p{font-size:46px;margin:8px 0 26px;opacity:.9}.r{display:grid;grid-template-columns:80px 1fr auto;align-items:center;font:700 44px B612;padding:20px 0;border-top:2px solid #ffffff22}.r span:last-child{font-family:"B612 Mono"}.r:first-of-type{color:#ff8a57}
+.cta{position:absolute;left:70px;right:70px;top:1190px;text-align:center;font-weight:700;font-size:84px;line-height:1}.cta small{display:block;font-weight:500;font-size:52px;margin-top:14px}
+#demo{position:absolute;left:0;right:0;top:170px;text-align:center;font:700 30px B612;color:#19f0d0}
+</style><canvas id="gl" width="1080" height="1920"></canvas><div id="o"></div><div id="demo" hidden>Demo with simulated pilots</div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/jsm/"}}</script><script type="module" src="film.js"></script>

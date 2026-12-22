@@ -1,0 +1,41 @@
+// Leaderboard API. Runs on a Cloudflare Worker with a D1 database, and serves the game itself from ./www.
+import { dayNumber } from '../src/data.js';
+const HOWS = ['stopped', 'trap', 'crash', 'overrun', 'waveoff', 'bolter'];
+const H = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
+const J = (o, s = 200, x = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...H, ...x } });
+const BAD = /(n[i1]gg|f[a@]gg?[o0]t|r[e3]tard|c[u\*]nt|f[u\*]ck|sh[i1]t|b[i1]tch|h[i1]tler|n[a@]z[i1]|r[a@]p[e3]|p[e3]n[i1]s|v[a@]g[i1]n|p[o0]rn|k[i1]ke|sp[i1]c\b|wh[o0]re|slut|cum\b|d[i1]ck\b|p[u]ssy|kkk)/i;
+export const cleanName = (s) => { s = String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); return s.length < 2 || BAD.test(s.replace(/[ ._-]/g, '')) ? '' : s; };
+const auth = (q, env) => env.STUDIO_KEY && q.headers.get('authorization') === `Bearer ${env.STUDIO_KEY}`;
+
+async function flight(q, env) {
+  const raw = await q.text(); if (raw.length > 24000) return J({ error: 'too big' }, 413); let b; try { b = JSON.parse(raw); } catch { return J({ error: 'bad json' }, 400); }
+  const today = dayNumber(), day = b.day | 0; if (day !== today && !(day === today - 1 && Date.now() % 864e5 >= 0 && dayNumber(Date.now() - 9e5) === day)) return J({ error: 'that day has closed' }, 409);
+  const pid = String(b.pid || ''), score = b.score | 0, name = cleanName(b.name); if (!/^[0-9a-f-]{36}$/.test(pid) || score < 0 || score > 1000 || !HOWS.includes(b.how) || !/^[dr][A-Za-z0-9+/=]{8,20000}$/.test(b.log || '')) return J({ error: 'bad flight' }, 400); if (!name) return J({ error: 'name' }, 422);
+  const now = Date.now(), R = await env.DB.prepare('SELECT COUNT(*) n, MAX(at) last FROM flights WHERE pid=? AND day=?').bind(pid, day).first(); if (R.n >= 300 || (R.last && now - R.last < 4000)) return J({ error: 'slow down' }, 429);
+  const title = String(b.title || '').slice(0, 40), had = await env.DB.prepare('SELECT score FROM best WHERE day=? AND pid=?').bind(day, pid).first(), up = !had || score > had.score;
+  const ins = await env.DB.prepare('INSERT INTO flights (day,pid,name,score,how,title,log,at) VALUES (?,?,?,?,?,?,?,?)').bind(day, pid, name, score, b.how, title, b.log, now).run(), id = ins.meta.last_row_id;
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO best (day,pid,name,score,title,tries,flight,at) VALUES (?1,?2,?3,?4,?5,1,?6,?7) ON CONFLICT(day,pid) DO UPDATE SET name=?3, tries=tries+1, at=CASE WHEN ?4>score THEN ?7 ELSE at END, flight=CASE WHEN ?4>score THEN ?6 ELSE flight END, title=CASE WHEN ?4>score THEN ?5 ELSE title END, score=MAX(score,?4)`).bind(day, pid, name, score, title, id, now),
+    env.DB.prepare('INSERT INTO days (day,pilots,flights,crashes) VALUES (?1,?2,1,?3) ON CONFLICT(day) DO UPDATE SET pilots=pilots+?2, flights=flights+1, crashes=crashes+?3').bind(day, had ? 0 : 1, b.how === 'crash' ? 1 : 0)]);
+  return J({ ...(await board(env, day, pid)), improved: up });
+}
+async function board(env, day, pid, n = 50) {
+  const [d, t, me] = await env.DB.batch([env.DB.prepare('SELECT pilots,flights,crashes FROM days WHERE day=?').bind(day), env.DB.prepare('SELECT name,score,title,tries,pid FROM best WHERE day=? AND score>0 ORDER BY score DESC, at LIMIT ?').bind(day, n), env.DB.prepare('SELECT name,score,at FROM best WHERE day=? AND pid=?').bind(day, pid || '')]);
+  const o = { day, pilots: 0, flights: 0, crashes: 0, ...(d.results[0] || {}), top: t.results.map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, title: r.title, tries: r.tries, you: !!pid && r.pid === pid })) }, m = me.results[0];
+  if (m) { const k = await env.DB.prepare('SELECT COUNT(*) n FROM best WHERE day=?1 AND (score>?2 OR (score=?2 AND at<?3))').bind(day, m.score, m.at).first(); o.you = { rank: k.n + 1, name: m.name, score: m.score }; } return o;
+}
+export default {
+  async fetch(q, env) {
+    const u = new URL(q.url), p = u.pathname; if (!p.startsWith('/api/')) return env.ASSETS.fetch(q); if (q.method === 'OPTIONS') return new Response(null, { headers: H });
+    try {
+      if (p === '/api/flight' && q.method === 'POST') return await flight(q, env); let m;
+      if (m = p.match(/^\/api\/day\/(\d+)$/)) { const d = +m[1]; if (d > dayNumber()) return J({ error: 'not yet' }, 404); const pid = u.searchParams.get('pid'); return J(await board(env, d, pid), 200, { 'cache-control': pid ? 'no-store' : 'public, max-age=20' }); }
+      // ---- the video studio's private door ----
+      if (m = p.match(/^\/api\/studio\/(\d+)$/)) { if (!auth(q, env)) return J({ error: 'no' }, 401); const d = +m[1];
+        if (q.method === 'GET') { const lim = Math.min(400, +u.searchParams.get('n') || 250); const [day, top, rest] = await env.DB.batch([env.DB.prepare('SELECT * FROM days WHERE day=?').bind(d), env.DB.prepare('SELECT f.id,b.name,f.score,f.how,f.title,f.log FROM best b JOIN flights f ON f.id=b.flight WHERE b.day=? AND f.log IS NOT NULL ORDER BY b.score DESC, b.at LIMIT 60').bind(d), env.DB.prepare('SELECT id,name,score,how,title,log FROM flights WHERE day=? AND log IS NOT NULL ORDER BY (id*7919)%10007 LIMIT ?').bind(d, lim)]); const s = new Set(top.results.map(f => f.id)); return J({ day: d, ...(day.results[0] || {}), flights: [...top.results, ...rest.results.filter(f => !s.has(f.id))].slice(0, lim), total: day.results[0]?.flights || 0 }); }
+        if (q.method === 'POST') { const { bad = [] } = await q.json(); for (const id of bad.slice(0, 50)) { const f = await env.DB.prepare('SELECT day,pid FROM flights WHERE id=?').bind(id | 0).first(); if (f) await env.DB.batch([env.DB.prepare('DELETE FROM best WHERE day=? AND pid=?').bind(f.day, f.pid), env.DB.prepare('DELETE FROM flights WHERE id=?').bind(id | 0)]); } return J({ removed: bad.length }); } }
+      return J({ error: 'not found' }, 404);
+    } catch (e) { console.error(e); return J({ error: 'server' }, 500); }
+  },
+  async scheduled(_, env) { const d = dayNumber(); await env.DB.prepare('UPDATE flights SET log=NULL WHERE day<? AND log IS NOT NULL').bind(d - 14).run(); },  // keep two weeks of recordings
+};

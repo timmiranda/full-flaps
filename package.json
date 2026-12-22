@@ -1,0 +1,25 @@
+{
+ "name": "full-flaps",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "start": "npx --yes serve .",
+  "test": "node tests/fly.mjs",
+  "www": "node build-www.mjs",
+  "ios": "npm run www && npx cap sync ios && npx cap open ios",
+  "android": "npm run www && npx cap sync android && npx cap open android",
+  "deploy": "npm run www && npx wrangler deploy",
+  "films": "node studio/daily.mjs films",
+  "demo": "node studio/demo.mjs 1 200 /tmp"
+ },
+ "dependencies": {
+  "@capacitor/android": "^9.2.0",
+  "@capacitor/core": "^9.2.0",
+  "@capacitor/haptics": "^9.0.0",
+  "@capacitor/ios": "^9.2.0"
+ },
+ "devDependencies": {
+  "@capacitor/cli": "^9.2.0"
+ }
+}

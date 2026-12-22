@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Full Flaps: daily landing game</title>
+<meta name="claude:search" content="Full Flaps is a daily 3D plane landing game, a flight simulator in the browser. Each day brings one aircraft, one runway and one weather: airliners, military jets, aircraft carrier landings and a space shuttle. Fly by touch, tilt, keyboard or gamepad, from outside or from a cockpit with working instruments, and stop the nose on the line for a score out of 1,000.">
+<meta name="description" content="One plane, one runway, one weather, every day. Land it, stop on the line, share your score.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1417"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+</head><body class="menu">
+<canvas id="gl"></canvas><div id="fade"></div>
+<div id="hud" aria-hidden="true">
+  <div class="tape l"><b id="kt">0</b><i>knots</i><u id="ktT"></u></div>
+  <div class="tape r"><b id="alt">0</b><i>feet</i><u id="vs"></u></div>
+  <svg id="fpv" viewBox="-30 -20 60 40"><circle r="6.5"/><path d="M-22 0H-6.5M6.5 0H22M0-6.5V-14"/></svg>
+  <div id="ils"><div id="loc"><s></s></div><div id="gs"><s></s></div></div>
+  <div id="info"><span id="dist"></span><span id="wind"><svg viewBox="-10 -10 20 20"><path d="M0-8V8M0 8L-4 3M0 8L4 3"/></svg><em></em></span></div>
+</div>
+<div id="warn"></div><div id="toast"></div>
+<div id="controls">
+  <div id="stick"><div></div></div>
+  <div id="thr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" tabindex="0"><span id="thrL">Throttle</span><div id="thrF"></div><div id="thrK"></div></div>
+  <button id="at">Auto<br>throttle</button><button id="brk">Brake</button>
+  <div id="top"><button id="cam">Cockpit</button><button id="pause">Pause</button></div>
+</div>
+<main id="menu">
+  <header><h2>Full Flaps</h2><nav><button data-open="board" hidden>Leaders</button><button data-open="free">Free flight</button><button data-open="log">Logbook</button><button data-open="set">Settings</button></nav></header>
+  <section id="hero"><p id="hDay"></p><h1 id="hName"></h1><p id="hKind"></p>
+    <dl><div><dt>Runway</dt><dd id="hSite"></dd></div><div><dt>Weather</dt><dd id="hWx"></dd></div><div><dt>Wind</dt><dd id="hWind"></dd></div><div><dt>Your best</dt><dd id="hBest"></dd></div></dl>
+    <div class="go"><button id="fly" class="pri">Fly today's approach</button><p id="hNext"></p></div><p id="hNet" hidden></p></section>
+</main>
+<div id="brief" class="sheet"><div><h3 id="bT"></h3><p id="bN"></p><ul id="bL"></ul><button id="bGo" class="pri">Start the approach</button></div></div>
+<div id="paused" class="sheet"><div><h3>Paused</h3><div class="col"><button id="pR" class="pri">Resume</button><button id="pX">Restart approach</button><button data-open="set">Settings</button><button id="pM">Back to menu</button></div></div></div>
+<div id="res" class="sheet"><div><p id="rS"></p><h3 id="rT"></h3><div id="rN"></div><p id="rW"></p><div id="rP"></div><p id="rF"></p><div id="net" hidden><p id="rank" role="status"></p><form id="nameF" hidden><label for="nameI">Pilot name</label><input id="nameI" maxlength="16" autocomplete="nickname" placeholder="Nickname"><button class="pri">Join the board</button><small>Your nickname and flight can appear on the leaderboard and in our daily videos.</small></form></div><div class="row"><button id="rA" class="pri">Fly it again</button><button id="rV">Watch replay</button><button id="rC">Copy score</button><button id="rM">Menu</button></div></div></div>
+<div id="free" class="sheet full"><div><h3>Free flight</h3><p>Any aircraft, any runway, any weather. These don't count toward your daily.</p><h4>Aircraft</h4><div class="pick" id="fP"></div><h4>Destination</h4><div class="pick" id="fS"></div><h4>Weather</h4><div class="pick" id="fW"></div><h4>Time of day</h4><div class="pick" id="fT"></div><div class="row foot"><button id="fGo" class="pri">Fly</button><button data-close>Close</button></div></div></div>
+<div id="board" class="sheet full"><div><h3 id="bdT"></h3><p id="bdS"></p><p id="bdC"></p><div id="bdL"></div><div class="row foot"><button data-close>Close</button><button id="bdP">Day before</button><button id="bdN">Next day</button></div></div></div>
+<div id="log" class="sheet full"><div><h3>Logbook</h3><div id="lS"></div><h4>Recent days</h4><p>Tap a past day to fly it.</p><div id="lD"></div><div class="row foot"><button data-close>Close</button></div></div></div>
+<div id="set" class="sheet full"><div><h3>Settings</h3><div id="sL"></div><h4>Keyboard</h4><p class="keys"><kbd>Arrows</kbd> fly &nbsp; <kbd>W</kbd> <kbd>S</kbd> throttle &nbsp; <kbd>A</kbd> <kbd>D</kbd> rudder &nbsp; <kbd>Space</kbd> brake &nbsp; <kbd>T</kbd> autothrottle &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause</p><p>You can also drag with the mouse, or plug in a gamepad.</p><div class="row foot"><button data-close>Done</button></div></div></div>
+<div id="rep"><span>Replay</span><button id="repX">End replay</button></div>
+<div id="load"><h2>Full Flaps</h2><p id="loadT">Preparing the runway</p></div>
+<script type="module" src="src/main.js"></script>
+</body></html>
