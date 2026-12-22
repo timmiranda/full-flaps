@@ -19,7 +19,7 @@ export function script(D, film = {}) {
   return [
     { t: .15, say: pilots === total ? pick(`${n(pilots)} people tried to land this plane. Here they all are, at once.`, `This is ${n(pilots)} pilots, all landing at the same time.`) : pick(`${n(total)} attempts at one landing, all at the same time.`, `One landing. ${n(total)} attempts. Here they come.`) },
     { t: T[1] + .1, say: car ? pick('Four wires on the deck, and most of them are aiming for the third.', 'That deck is short. Miss the wires, and you go around.') : pick('Some of these are smooth. Some of these are really not.', 'Watch the touchdown. You can see who came in too fast.') },
-    { t: T[2] + .1, say: crashes ? pick(`${n(crashes)} of them crashed. The rest are trying to stop on that turquoise line.`, `${n(crashes)} crashes. Everyone else is braking for the line.`).replace(/The rest.*|Everyone.*/, (m) => car ? '' : m) : 'And nobody crashed. Not one.' },
+    { t: T[2] + .1, say: crashes ? pick(`${n(crashes)} of them crashed. The rest are trying to stop in that turquoise zone.`, `${n(crashes)} crashes. Everyone else is braking for the zone.`).replace(/The rest.*|Everyone.*/, (m) => car ? '' : m) : 'And nobody crashed. Not one.' },
     { t: T[3] + .1, say: pick("Here's every flight path. The orange one won.", 'Every line is a real person. Orange is the winner.').replace('a real person', D.demo ? 'one pilot' : 'a real person') },
     { t: T[4] + .1, ...both((x) => `This is ${win}, with ${x} points. ${pick('Look how smooth that is.', "That's how you do it.")}`, score) },
     { t: T[5] + .1, say: `Next up, the ${plane(next.plane)} at ${SITES[next.site].name}. Come fly it.`, cap: '' }];

@@ -81,7 +81,7 @@ export function makeScenario(id, site, wx, tod, seed, day = 0, level) {
   let side = (r() < .5 ? -1 : 1) * (W.id === 'windy' ? 72 : 20 + r() * 60);   // degrees off the nose
   if (S.carrier) side *= .12;
   return { day, plane: id, site, weather: wx, time: tod, seed, windKt: Math.round(wk), windOff: side,
-    turb: W.turb * (id === 'trainer' ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(level > 0 ? wide(f, S, level, r) : {}) };
+    turb: W.turb * (id === 'trainer' ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(day !== 1 && !S.carrier ? { tz: Math.round(Math.max(45, f.aim * .35)), sz: Math.round(Math.max(20, Math.min(36, f.len * .5))) } : {}), ...(level > 0 ? wide(f, S, level, r) : {}) };   // tz, sz: half the length of the touchdown and stopping zones, in metres. Day 1 was flown with a line.
 }
 function wide(f, S, level, r) {   // scaled to the plane's distance out, so a small trainer gets a small detour
   const k = f.start * (S.carrier ? .6 : f.glider ? .5 : 1), side = r() < .5 ? -1 : 1, a = level === 2 ? .125 + r() * .035 : .065 + r() * .03;

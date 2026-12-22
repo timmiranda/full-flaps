@@ -9,7 +9,7 @@ const FILMS = {
     { say: 'At eighteen hundred feet, you pull up.', cam: 'chase', at: k.pull - 1.2, x: -.5, min: 3.6 },
     { say: 'Now hold the nose up and wait for the runway to come to you.', cam: 'pit', at: k.td - 9.5, tilt: -.1, min: 4 },
     { say: `Touchdown! ${k.fpmWords} feet a minute. That's soft.`, cam: 'fixed', at: k.td - 2.6, delay: 2.7, min: 6.6, max: 60, fill: 1 },
-    { say: 'Nose down, pop the drag chute, and stop on the line.', cam: 'orbit', at: k.chute - .4, a: 2.3, b: 1.7, r: 2.7, h: .24, min: 4.4 },
+    { say: 'Nose down, pop the drag chute, and stop in the zone.', cam: 'orbit', at: k.chute - .4, a: 2.3, b: 1.7, r: 2.7, h: .24, min: 4.4 },
     { ...both((x) => `This one scored ${x}. What would you get?`, k.score), cam: 'orbit', at: k.end - 6, a: 1.0, b: .3, r: 2.3, h: .12, min: 5, tail: 1.4, title: 'Your turn', sub: 'Play free. Link in bio.' }] },
   supersonic: { sc: ['sst', 'maarten', 'scattered', 'golden', 6], bot: 12, build: (k) => [
     { say: "This is the supersonic airliner. And yes, you can land it.", cam: 'orbit', at: 4, rate: 1, a: .4, b: 1.1, r: 2, h: .2, min: 3.8, title: 'Land a supersonic airliner' },

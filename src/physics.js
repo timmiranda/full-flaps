@@ -5,6 +5,8 @@ const G = 9.81, D = Math.PI / 180, KT = .514444;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// How fast each engine answers the lever (1 = about a second to get most of the way).
+const RESP = { trainer: 5, commuter: 2.4, bizjet: 1.15, narrow: .95, wide: .68, jumbo: .75, super: .68, airlifter: .8, wing: .9, attack: .85, fighter: 1.6, carrierjet: 1.7, sst: 1.3 };
 export function pathAlt(f, site, z) {                       // desired wheel height above the runway
   if (f.glider) { const outer = (z - 1500) * Math.tan(18.5 * D), inner = Math.max(0, (z + f.aim) * Math.tan(1.6 * D));
     const k = 110, m = Math.max(outer, inner), d = Math.abs(outer - inner); return m + Math.max(0, k - d) ** 2 / (4 * k); }
@@ -69,8 +71,8 @@ export class Flight {
     } else if (!c.autoT && !this.onGround) this.manual = true;
     if (this.onGround && !f.noflare && c.brake > 0) lever = 0;
     this.lever = lever;
-    this.spool += (lever - this.spool) * (1 - Math.exp(-dt * (f.engine === 'prop' ? 2.6 : f.mil ? 1.8 : 1.15)));
-    let T = thOf(this.spool); const sb = f.glider ? 1 - lever : 0;
+    this.spool += (lever - this.spool) * (1 - Math.exp(-dt * (this.sc.day === 1 ? f.engine === 'prop' ? 2.6 : f.mil ? 1.8 : 1.15 : (RESP[f.id] || 1) * (f.engine === 'prop' ? 1 : .55 + .9 * this.spool))));   // a big fan is slow to wake up from idle, a piston answers at once
+    let T = thOf(this.spool); if (f.engine === 'prop' && this.sc.day !== 1) T -= .035 * (1 - this.spool) ** 3 * Math.min(1, V / 40); const sb = f.glider ? 1 - lever : 0;
     const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? .12 * (sb - .5) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
     const lift = qn * cl, side = -be * qn * 2.6; this.nz = lift;
     const acc = [0, 1, 2].map(i => G * (L[i] / Ll * lift - wdir[i] * dr + F[i] * T + R[i] * side)); acc[1] -= G;
@@ -175,9 +177,10 @@ export function score(fl, how, why) {
   } else {
     const nose = fl.pos[2] - f.nose, dl = -nose - fl.sc.stop; r.stopErr = dl;
     add('Touchdown', 300 * (1 - Math.max(0, T.fpm - 110) / 640) - fl.bounces * 45, 300, `${Math.round(T.fpm)} ft/min${fl.bounces ? `, ${fl.bounces} bounce${fl.bounces > 1 ? 's' : ''}` : ''}`);
-    const tz = Math.abs(-T.z - f.aim); add('Touchdown zone', 200 * (1 - Math.max(0, tz - f.aim * .16) / (f.aim * 1.6)), 200, `${Math.round(tz)} m ${-T.z > f.aim ? 'long' : 'short'}`);
+    const tz = Math.abs(-T.z - f.aim), Z = fl.sc.tz, S = fl.sc.sz, off = Math.abs(dl);
+    if (Z) add('Touchdown zone', tz <= Z ? 190 + 10 * (1 - tz / Z) : 190 * (1 - (tz - Z) / (f.aim * 1.4)), 200, tz <= Z ? 'in the zone' : `${Math.round(tz - Z)} m ${-T.z > f.aim ? 'long' : 'short'}`); else add('Touchdown zone', 200 * (1 - Math.max(0, tz - f.aim * .16) / (f.aim * 1.6)), 200, `${Math.round(tz)} m ${-T.z > f.aim ? 'long' : 'short'}`);
     add('Centerline', 200 * (1 - Math.max(0, Math.abs(T.x) - .8) / 13), 200, `${Math.abs(T.x).toFixed(1)} m off`);
-    add('Stop line', how === 'overrun' ? 0 : 300 * Math.exp(-Math.max(0, Math.abs(dl) - .5) / 45), 300, how === 'overrun' ? 'overrun' : `${Math.abs(dl) < 10 ? Math.abs(dl).toFixed(1) : Math.round(Math.abs(dl))} m ${dl > 0 ? 'past' : 'short'}`);
+    if (S) add('Stopping zone', how === 'overrun' ? 0 : off <= S ? 285 + 15 * (1 - off / S) : 285 * Math.exp(-(off - S) / 45), 300, how === 'overrun' ? 'overrun' : off <= S ? 'in the zone' : `${Math.max(1, Math.round(off - S))} m ${dl > 0 ? 'past' : 'short'}`); else add('Stop line', how === 'overrun' ? 0 : 300 * Math.exp(-Math.max(0, Math.abs(dl) - .5) / 45), 300, how === 'overrun' ? 'overrun' : `${Math.abs(dl) < 10 ? Math.abs(dl).toFixed(1) : Math.round(Math.abs(dl))} m ${dl > 0 ? 'past' : 'short'}`);
     if (!T.on || fl.offRwy) { r.total = Math.round(r.total * .55); r.flag = 'Left the runway: score cut 45%'; }
   }
   if (!r.manual) { r.total = Math.round(r.total * .95); r.flag2 = 'Autothrottle: 5% off'; }
