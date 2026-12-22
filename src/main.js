@@ -38,7 +38,7 @@ let mis = null, tut = 0, trail, trT = 0;
 async function load(s, day, m = null, lesson = 0) {
   mis = m; tut = lesson;
   $('load').classList.remove('off'); $('loadT').textContent = `Preparing ${SITES[s.site].name}`; await new Promise(r => setTimeout(r, 40));
-  const q = quality(); if (W) { W.scene.remove(ac.g); W.dispose(); ac.g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map !== glowTex() && m.map?.dispose(); m.roughnessMap?.dispose(); m.dispose(); } }); }
+  const q = quality(); await World.prep(s.site, q.id === 'low'); if (W) { W.scene.remove(ac.g); W.dispose(); ac.g.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map !== glowTex() && m.map?.dispose(); m.roughnessMap?.dispose(); m.dispose(); } }); }
   sc = s; isDaily = day; W = new World(R, s, q); fl = new Flight(s, W.height); ac = buildAircraft(s.plane, q.id === 'high' ? 1 : .5); repaint(ac.g, PAINT[career.get().paint]); trail = null; W.scene.add(ac.g); ck = new Cockpit(fl.f, s, fl.site, q, W.night); ck.g.position.set(...fl.f.eye); ac.g.add(ck.g); W.hoops(fl.f, z => pathAlt(fl.f, fl.site, z), s); W.onThunder = () => audio.thunder(); smoke = new Puffs(W.scene, 110, smokeTex); fire = new Puffs(W.scene, 60, glowTex(), 1);
   comp?.dispose(); comp = q.post ? new Post(R, W, cam, q) : null; if (comp) for (const x of [ck.pfd, ck.nd, ck.eng, ck.steam, ck.hud]) x?.o.material.color.multiplyScalar(1.12);
   size(); prev = null; menu(); place(); frame(0); $('load').classList.add('off');

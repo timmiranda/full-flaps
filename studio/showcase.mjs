@@ -2,7 +2,7 @@
 //   node studio/showcase.mjs shuttle|supersonic folder     then: node studio/render.mjs folder/shuttle.json folder/shuttle.mp4
 import { writeFileSync } from 'node:fs'; import { makeScenario, FLEET } from '../src/data.js'; import { decode, refly } from '../src/flightlog.js'; import { bot } from '../tests/bots.mjs'; import { speak } from './finish.mjs'; import { both } from './script.mjs';
 const FILMS = {
-  shuttle: { sc: ['orbiter', 'spaceport', 'scattered', 'dawn', 6], bot: 31, build: (k) => [
+  shuttle: { sc: ['orbiter', 'spaceport', 'scattered', 'dawn', 6], bot: 104, build: (k) => [
     { say: 'Yes, you can land the space shuttle in this game.', cam: 'orbit', at: 3, rate: 1, a: .35, b: 1.0, h: .3, min: 3.4, title: 'Land the space shuttle' },
     { say: "There are no engines. You're flying a glider the size of an airliner, and you get one shot at the runway.", cam: 'chase', at: 24.2 },
     { say: 'So you dive. Nose down, holding about two hundred and eighty five knots.', cam: 'pit', at: 30, tilt: -.14 },

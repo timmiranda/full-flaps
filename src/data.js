@@ -26,7 +26,7 @@ for (const k in FLEET) FLEET[k].id = k;
 
 // Airports are stylised, not surveyed. L,W metres. water: 'approach' | 'sides' | 'right'
 export const SITES = {
-  spaceport: { name: 'Cape Spaceport', place: 'Florida, USA', L: 4572, W: 91, num: '15', biome: 'coast', amp: 0, trees: 'palm', water: 'sides', heavy: 1, vab: 1 },
+  spaceport: { name: 'Cape Spaceport', place: 'Florida, USA', L: 4572, W: 91, num: '15', biome: 'coast', amp: 0, trees: 'palm', water: 'sides', heavy: 1, vab: 1, sat: 1 },
   orlando:   { name: 'Orlando', place: 'Florida, USA', L: 3659, W: 61, num: '18R', biome: 'coast', amp: 0, trees: 'mixed', lakes: 1, heavy: 1, terminal: 2, city: .3 },
   maarten:   { name: 'Maho Beach', place: 'Sint Maarten', L: 2300, W: 45, num: '10', biome: 'tropic', amp: 330, trees: 'palm', water: 'approach', heavy: 1, terminal: 1 },
   innsbruck: { name: 'Innsbruck', place: 'Tyrol, Austria', L: 2000, W: 45, num: '26', biome: 'alpine', amp: 2100, trees: 'conifer', terminal: 1, city: .25 },

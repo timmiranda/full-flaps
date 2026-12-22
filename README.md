@@ -52,5 +52,5 @@ Add `&q=low`, `medium` or `high` to force the graphics level.
 
 ## Credits
 
-three.js (MIT). B612 and Barlow Condensed fonts (SIL Open Font License). Everything else is original and generated in code.
+three.js (MIT). B612 and Barlow Condensed fonts (SIL Open Font License). Aerial photos of Cape Spaceport: USGS The National Map and USDA NAIP, public domain (fetch with the "Fetch aerial photos" action, pack with `tools/sat_pack.py`). Everything else is original and generated in code.
 Airports are stylised. Aircraft names and liveries are invented.

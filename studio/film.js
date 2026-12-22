@@ -80,4 +80,4 @@ async function showcase(D) {
     cam.updateProjectionMatrix(); W.focus(p, new V3(0, 0, -1)); if (W.hoopG) W.hoopG.visible = false; W.setPapi(cam.position); W.setBall(p); W.update(dt / s.rate, cam, vel, p.z); comp.render(1 / FPS); } };
 }
 await Promise.all(['700 20px "Barlow Condensed"', '500 20px "Barlow Condensed"', '700 12px "B612 Mono"', '700 12px B612'].map(x => document.fonts.load(x)));
-const D = await (await fetch(new URLSearchParams(location.search).get('data'))).json(); $('demo').hidden = !D.demo; window.film = await ({ challenge, showcase }[D.kind] || recap)(D); window.film.fps = FPS; window.ready = true;
+const D = await (await fetch(new URLSearchParams(location.search).get('data'))).json(); $('demo').hidden = !D.demo; await World.prep((D.scenario || daily(D.day)).site); window.film = await ({ challenge, showcase }[D.kind] || recap)(D); window.film.fps = FPS; window.ready = true;

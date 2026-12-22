@@ -1,12 +1,14 @@
 // Ground shape. No rendering, so the server-side checks and video maker use the same hills as the game.
-import { rng } from './data.js';
+import { rng } from './data.js'; import { WET } from './landmask.js';
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const P = new Uint8Array(512); { const r = rng(99), a = [...Array(256).keys()]; for (let i = 255; i; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) P[i] = a[i & 255]; }
 export const vn = (x, y, w = 256) => { const xi = Math.floor(x), yi = Math.floor(y), f = x - xi, g = y - yi, u = f * f * f * (f * (f * 6 - 15) + 10), v = g * g * g * (g * (g * 6 - 15) + 10), h = (a, b) => P[P[((a % w) + w) % w] + ((b % w) + w) % w] / 255; return lerp(lerp(h(xi, yi), h(xi + 1, yi), u), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), u), v); };
 export const fbm = (x, y, o = 5) => { let a = .5, s = 0; for (let i = 0; i < o; i++) { s += a * vn(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; a *= .5; } return s; };
 export const ridge = (x, y, o = 6) => { let a = .5, s = 0, p = 1; for (let i = 0; i < o; i++) { const n = 1 - Math.abs(vn(x, y) * 2 - 1); s += a * n * n * p; p = n; x = x * 2.07 + 31; y = y * 2.07 + 11; a *= .5; } return s; };
 export function heightField(s) {           // ground height in metres; the airfield itself is always 0
-  if (s.carrier) return () => -60; const L = s.L, A = s.amp, seaward = s.water;
+  if (s.carrier) return () => -60;
+  if (s.sat && WET[s.id]) { const N = 256, R = 15500, b = Uint8Array.from(atob(WET[s.id]), c => c.charCodeAt(0)); return (x, z) => { if (Math.abs(x) < s.W / 2 + 60 && z < 420 && z > -s.L - 420) return 0; const i = Math.floor((x + R) / (2 * R) * N), j = Math.floor((z + s.L / 2 + R) / (2 * R) * N); if (i < 0 || j < 0 || i >= N || j >= N) return -14; const k = j * N + i; return b[k >> 3] >> (k & 7) & 1 ? -14 : 0; }; }   // real coastline, one bit per 121 m
+  const L = s.L, A = s.amp, seaward = s.water;
   return (x, z) => {
     const cz = clamp(z, -L - 500, 5200), dx = Math.max(0, Math.abs(x) - (z > 400 ? 260 : 330)), dz = Math.abs(z - cz), d = Math.hypot(dx, dz);
     let h = 0; const near = ss(150, 1400, d);
