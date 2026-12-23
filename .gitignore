@@ -7,3 +7,5 @@ studio/voice
 __pycache__
 *.pyc
 shots
+android
+*.apk
