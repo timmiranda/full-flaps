@@ -1,0 +1,45 @@
+{
+ "duration": 31.791666666666664,
+ "events": [
+  {
+   "k": "touch",
+   "t": 19.375,
+   "i": 0
+  }
+ ],
+ "count": 1,
+ "winner": "Monarch 400",
+ "fps": 24,
+ "music": "departure",
+ "lines": [
+  {
+   "t": 0.15,
+   "say": "This is the landing of the day. The Monarch 400, at Maho Beach."
+  },
+  {
+   "t": 4.65,
+   "say": "Scattered cloud, wind eight knots, and Tim is at the controls."
+  },
+  {
+   "t": 8.48,
+   "say": "This is the part where it gets quiet. Hold the line, and let it come down."
+  },
+  {
+   "t": 12.73,
+   "say": "Right over the beach."
+  },
+  {
+   "t": 19.48,
+   "say": "Touchdown! One hundred and thirty five feet a minute."
+  },
+  {
+   "t": 23.11,
+   "say": "That's eight hundred and forty six points for Tim, the best of the day.",
+   "cap": "That's 846 points for Tim, the best of the day."
+  },
+  {
+   "t": 27.32,
+   "say": "There's a new plane every day. Tomorrow, this could be you."
+  }
+ ]
+}
