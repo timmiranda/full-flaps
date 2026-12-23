@@ -1,5 +1,6 @@
 name: Build the Android app
 on: { workflow_dispatch: }
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,3 +25,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      - name: Keep the app and its pictures on the android-app branch
+        if: always()
+        run: |
+          mkdir -p shots; cp "Full Flaps.apk" shots/; git config user.name builder; git config user.email builder@users.noreply.github.com
+          git checkout --orphan android-app && git rm -rfq --cached . && git add -f shots && git commit -qm "Android test app" && git push -f origin android-app
