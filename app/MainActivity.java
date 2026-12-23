@@ -29,6 +29,8 @@ public class MainActivity extends BridgeActivity {
                 getBridge().getWebView().evaluateJavascript("!!(window.appBack && window.appBack())", used -> { Log.i("FullFlaps", "back, used by the game: " + used); if (!"true".equals(used)) moveTaskToBack(true); });
             }
         });
+        getWindow().getDecorView().setBackgroundColor(0xFF0D1417);
+        ((android.view.View) getBridge().getWebView().getParent()).setBackgroundColor(0xFF0D1417);
         hideBars();
     }
 
