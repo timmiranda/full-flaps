@@ -73,15 +73,15 @@ export class Flight {
       const need = f.cd0 * qn + f.k + Math.sin(-f.gs * D) + (V0 * 1.03 - V) * .035 - (this.dv || 0) * .05; lever = clamp(Math.max(0, need) / f.tw, 0, 1) ** (1 / 1.6);
       if (agl < f.span * .13 + 3 && !f.noflare) lever *= .25;
     } else if (!c.autoT && !this.onGround) this.manual = true;
-    if (this.onGround && !f.noflare && c.brake > 0) lever = 0;
+    if (this.onGround && !f.noflare && !f.glider && c.brake > 0) lever = 0;
     if (this.sc.dead) lever = 0; if (c.rookie) this.rookie = true;
     // Reverse thrust: only with the wheels on the ground and the lever pulled below idle. The sleeves take a moment to open, then the engines spool up again.
     const RV = this.onGround && f.rev && this.sc.day !== 1 && !this.sc.dead && c.lever < 0 ? Math.min(1, -c.lever) : 0; if (RV || this.rvD > 0) lever = 0;
-    this.rvD = clamp(this.rvD + (RV ? dt : -dt) / (f.engine === 'prop' ? .5 : 1.3), 0, 1); this.rv += ((RV && this.rvD >= 1 ? .3 + .7 * RV : 0) - this.rv) * (1 - Math.exp(-dt * (f.engine === 'prop' ? 3 : 1.7)));
+    this.rvD = clamp(this.rvD + (RV ? dt : -dt) / (f.engine === 'prop' ? .6 : 1.8), 0, 1); this.rv += ((RV && this.rvD >= 1 ? .3 + .7 * RV : 0) - this.rv) * (1 - Math.exp(-dt * (f.engine === 'prop' ? 2.4 : 1.05)));
     this.lever = lever;
     this.spool += (lever - this.spool) * (1 - Math.exp(-dt * (this.sc.day === 1 ? f.engine === 'prop' ? 2.6 : f.mil ? 1.8 : 1.15 : (RESP[f.id] || 1) * (f.engine === 'prop' ? 1 : .55 + .9 * this.spool))));   // a big fan is slow to wake up from idle, a piston answers at once
     let T = thOf(this.spool); if (this.sc.dead) T = 0; if (f.engine === 'prop' && this.sc.day !== 1) T -= .035 * (1 - this.spool) ** 3 * Math.min(1, V / 40); const sb = f.glider ? 1 - lever : 0;
-    const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? .19 * (sb - .45) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
+    const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? this.onGround ? .3 * sb - .04 : .19 * (sb - .45) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
     const lift = qn * cl, side = -be * qn * 2.6; this.nz = lift;
     const acc = [0, 1, 2].map(i => G * (L[i] / Ll * lift - wdir[i] * dr + F[i] * T + R[i] * side)); acc[1] -= G;
     // stick commands a rate; hands off holds attitude and eases the wings level
@@ -127,6 +127,7 @@ export class Flight {
       if (!car && g < -1.5) return this.crash(this.terrain.wet && !this.terrain.wet(this.pos[0], mz) ? 'Hit terrain' : 'Into the water');
       if (!car && Math.abs(g) > 2) return this.crash('Hit terrain');
       const ez = this.rookie ? 1 : 0; if (sink > f.crash * (1 + ez * .7)) return this.crash(`Hit at ${Math.round(sink * 196.85)} ft/min`);
+      if (f.glider && this.ias / KT > 270 + ez * 40) return this.crash(`Tires burst at ${Math.round(this.ias / KT)} knots`);
       if (pd < -2.2 - ez * 2.5) return this.crash('Nose gear first'); if (rd > (f.span > 40 ? 11 : 15) + ez * 6) return this.crash('Wingtip strike');
       if (pd > (f.id === 'sst' || f.mil ? 17 : f.len > 60 ? 11 : 13.5) + ez * 3) return this.crash('Tail strike');
       if (!onR && Math.abs(this.pos[0]) > this.site.W / 2 + 70) return this.crash('Missed the runway');
@@ -153,7 +154,7 @@ export class Flight {
     if (this.sc.day === 1) { if (this.kt > 55) a += this.brk * .1; } else if (this.rv > .01) a += f.rev * this.rv * (f.revLow ? 1 : clamp((this.kt - 15) / 45, .2, 1));   // fan reversers fade as the plane slows; propellers and the airlifter's don't
     if (this.offRwy) a += .22;
     if (f.chute && this.noseDown && this.kt < 190 && this.chute === 0) { this.chute = .01; this.events.push('chute'); }
-    if (this.chute) { this.chute = Math.min(1, this.chute + dt * .8); a += .16 * this.chute * qn; }
+    if (this.chute) { this.chute = Math.min(1, this.chute + dt * .8); a += .1 * this.chute * qn; }
     if (car) {
       const hk = this.pos[2] + f.len * .42; const W = [-48, -60, -72, -84];
       if (!this.wire) { const ho = old[2] + f.len * .42; const i = W.findIndex(w => hk <= w && ho > w || (hk <= w && this.touch.z > w && !this.scan)); this.scan = 1;
