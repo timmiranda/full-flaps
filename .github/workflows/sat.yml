@@ -1,18 +1,19 @@
 name: Fetch aerial photos
 on:
-  workflow_dispatch: { inputs: { site: { description: Airport, default: spaceport } } }
+  workflow_dispatch: { inputs: { site: { description: 'Airports, as a list', default: '["innsbruck"]' } } }
 permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env: { AIRPORT: '${{ inputs.site }}' }
+    timeout-minutes: 45
+    strategy: { fail-fast: false, max-parallel: 6, matrix: { site: '${{ fromJSON(inputs.site) }}' } }
+    env: { AIRPORT: '${{ matrix.site }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - run: pip install -q numpy opencv-python-headless requests pyproj rasterio
-      - run: if [ "$AIRPORT" = probe ]; then python3 tools/sat_probe.py; else python3 tools/sat.py "$AIRPORT" raw; fi
+      - run: pip install -q numpy opencv-python-headless requests pyproj
+      - run: python3 tools/sat2.py "$AIRPORT" raw
       - run: |
           git config user.name "Full Flaps studio" && git config user.email "studio@users.noreply.github.com"
           git checkout --orphan "photos-$AIRPORT" && git rm -rfq --cached . && git add -f raw && git commit -qm "Aerial photos for $AIRPORT" && git push -f origin "photos-$AIRPORT"
