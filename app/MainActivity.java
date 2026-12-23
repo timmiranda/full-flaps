@@ -2,6 +2,7 @@ package com.timmiranda.fullflaps;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.WindowManager;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
@@ -24,7 +25,8 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                getBridge().getWebView().evaluateJavascript("!!(window.appBack && window.appBack())", used -> { if (!"true".equals(used)) moveTaskToBack(true); });
+                Log.i("FullFlaps", "back");
+                getBridge().getWebView().evaluateJavascript("!!(window.appBack && window.appBack())", used -> { Log.i("FullFlaps", "back, used by the game: " + used); if (!"true".equals(used)) moveTaskToBack(true); });
             }
         });
         hideBars();
