@@ -4,7 +4,7 @@
 import { Flight } from './physics.js';
 import { heightField } from './terrain.js';
 import { SITES } from './data.js';
-export const VERSION = 6, H = 1 / 120, EVERY = 4;
+export const VERSION = 7, H = 1 / 120, EVERY = 4;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)) || 0;
 export const pack = (c) => [Math.round(cl(c.x, -1, 1) * 100) + 100, Math.round(cl(c.y, -1, 1) * 100) + 100, c.lever < 0 ? 200 + Math.round(cl(-c.lever, 0, 1) * 55) : Math.round(cl(c.lever, 0, 1) * 200), Math.round(cl(c.brake, 0, 1) * 7) | (Math.sign(c.rudder || 0) + 1) << 3 | (c.autoT ? 32 : 0) | (c.assist !== false ? 64 : 0) | (c.rookie ? 128 : 0)];
 export const unpack = (a, i = 0) => ({ x: (a[i] - 100) / 100, y: (a[i + 1] - 100) / 100, lever: a[i + 2] > 200 ? (200 - a[i + 2]) / 55 : a[i + 2] / 200, brake: (a[i + 3] & 7) / 7, rudder: (a[i + 3] >> 3 & 3) - 1, autoT: !!(a[i + 3] & 32), assist: !!(a[i + 3] & 64), rookie: !!(a[i + 3] & 128) });

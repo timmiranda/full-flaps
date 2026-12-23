@@ -88,15 +88,15 @@ export function makeScenario(id, site, wx, tod, seed, day = 0, level) {
   let side = (r() < .5 ? -1 : 1) * (W.id === 'windy' ? 72 : 20 + r() * 60);   // degrees off the nose
   if (S.carrier) side *= .12;
   return { day, plane: id, site, weather: wx, time: tod, seed, windKt: Math.round(wk), windOff: side,
-    turb: W.turb * (light(id) ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(day !== 1 && !S.carrier ? { tz: Math.round(Math.max(45, f.aim * .35)), sz: Math.round(Math.max(20, Math.min(36, f.len * .5))) } : {}), ...(level > 0 ? wide(f, S, level, r) : {}) };   // tz, sz: half the length of the touchdown and stopping zones, in metres. Day 1 was flown with a line.
+    turb: W.turb * (light(id) ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(day !== 1 && !S.carrier ? { tz: Math.round(Math.max(45, f.aim * .35)), sz: f.glider ? 85 : Math.round(Math.max(20, Math.min(36, f.len * .5))) } : {}), ...(level > 0 ? wide(f, S, level, r) : {}) };   // tz, sz: half the length of the touchdown and stopping zones, in metres. Day 1 was flown with a line.
 }
 function wide(f, S, level, r) {   // scaled to the plane's distance out, so a small trainer gets a small detour
   const k = f.start * (S.carrier ? .6 : f.glider ? .5 : 1), side = r() < .5 ? -1 : 1, a = level === 2 ? .125 + r() * .035 : .065 + r() * .03;
   return { offset: Math.round(side * k * a), high: f.glider || S.carrier ? 0 : Math.round((r() < .6 ? 1 : -.6) * f.start * (level === 2 ? .009 : .006) * (.5 + r() * .5)) }; }
-// Where the stop line is painted: reachable with firm, not maximum, braking.
+// Where the stop line is painted: reachable with firm, not maximum, braking. The shuttle has one chance and a chute, so its zone sits where full speed brake, chute and brakes really stop it.
 export function stopLine(f, S, W) {
   if (S.carrier) return 0;
-  const v = f.vref * .5144 * .95, a = f.chute ? 2.9 : W.snow ? 1.55 : W.wet > .5 ? 1.95 : 2.35;
+  const v = f.vref * .5144 * .95, a = f.glider ? W.snow ? 3.4 : W.wet > .5 ? 3.83 : 4.17 : W.snow ? 1.55 : W.wet > .5 ? 1.95 : 2.35;
   return Math.round(Math.min(S.L - 130, f.aim + v * 1.5 + v * v / (2 * a)) / 10) * 10;
 }
 // A 14-day rota deals every aircraft once, so nothing repeats back to back.

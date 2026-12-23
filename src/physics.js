@@ -185,7 +185,7 @@ export function score(fl, how, why) {
   const f = fl.f, T = fl.touch, r = { how, why, parts: [], total: 0, manual: fl.manual || !f.tw || !!fl.rookie, touch: T, wire: fl.wire };
   const add = (label, pts, max, val) => { pts = Math.round(clamp(pts, 0, max)); r.parts.push({ label, pts, max, val }); r.total += pts; };
   if (how === 'crash') { r.title = 'Crash'; return r; }
-  if (how === 'waveoff') { r.title = 'Missed approach'; return r; }
+  if (how === 'waveoff' || !T && !fl.site.carrier) { r.title = 'Missed approach'; return r; }
   if (fl.site.carrier) {
     if (how === 'bolter') { r.title = 'Bolter'; r.why = 'Missed every wire. Power up and go around.'; add('Survived it', 100, 100, 'airborne'); return r; }
     add('Wire', [0, 210, 330, 400, 280][fl.wire] || 0, 400, ['none', '1 wire, too short', '2 wire, a little short', '3 wire, right on', '4 wire, a little long'][fl.wire || 0]);
