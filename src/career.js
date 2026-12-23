@@ -26,7 +26,7 @@ export const career = {
   // Works out the pay slip for a landing and puts the money in the bank. kind: daily | past | free | mission
   pay({ r, sc, kind, mission, mode, streak }) {
     const c = C(), base = RATE[sc.plane], before = this.rank().i, lines = [], out = { lines, total: 0 }, M = MODES[mode] || MODES.pilot;
-    if (r.how === 'crash') { const fix = mode === 'rookie' ? 0 : Math.min(c.bank, Math.round(base * .15 / 10) * 10); c.bank -= fix; lines.push(mode === 'rookie' ? ['Repairs', 'covered'] : ['Repairs', fix ? '-' + cash(fix) : cash(0)]); out.total = -fix; book.save(); return out; }
+    if (r.how === 'crash') { const fix = mode === 'rookie' ? 0 : Math.min(c.bank, Math.round(base * .15 / 10) * 10); c.bank -= fix; lines.push(mode === 'rookie' ? ['Repairs', 'covered'] : ['Repairs', fix ? '-' + cash(fix) : cash(0)]); out.total = 0 - fix; book.save(); return out; }
     if (!r.total) return out;
     if (kind === 'mission') { const win = r.total >= mission.need, first = win && !c.missions[mission.id]; if (win) c.missions[mission.id] = Math.max(c.missions[mission.id] || 0, r.total); out.mission = win ? 'done' : 'short'; const p = first ? mission.pay : win ? mission.pay * .1 : 0; if (p) lines.push([first ? 'Mission complete' : 'Flown again', cash(p)]); out.total = p; }
     else {
