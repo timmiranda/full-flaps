@@ -8,7 +8,7 @@ AT = 'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}
 NZ = 'https://basemaps.linz.govt.nz/v1/tiles/%s/WebMercatorQuad/{z}/{x}/{y}.webp?api=d01m8md2xa9fhj49e2v49pwynfm'   # the open key LINZ prints in its own public catalogue
 # a: landing end, b: far end (OurAirports, public domain). tiles: best photos first
 SITES = {'orlando': dict(a=(28.448299, -81.327003), b=(28.4153, -81.326599), L=3659, epsg=32617, far=[(US, 14)], near=[(US, 16)]),
- 'desert': dict(a=(34.916291, -117.862419), b=(34.894565, -117.905), L=4579, epsg=32611, far=[(US, 14)], near=[(US, 16)]),
+ 'desert': dict(a=(34.916291, -117.862419), b=(34.894565, -117.905), L=4579, epsg=32611, far=[], near=[]),
  'vegas': dict(a=(36.076333, -115.121), b=(36.076333, -115.171333), L=4522, epsg=32611, far=[(US, 14)], near=[(US, 16)]),
  'denver': dict(a=(39.864101, -104.687), b=(39.896999, -104.687), L=3658, epsg=32613, far=[(US, 14)], near=[(US, 16)]),
  'innsbruck': dict(a=(47.261632, 11.357028), b=(47.258801, 11.330922), L=2000, epsg=32632, far=[(AT, 14)], near=[(AT, 17)]),
