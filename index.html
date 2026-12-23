@@ -47,5 +47,11 @@
 <div id="welcome" class="sheet"><div><h3>Welcome aboard</h3><p>Every day brings one plane and one runway, the same for everyone. Land it well, get paid, climb from student to chief pilot.</p><div class="col"><button id="wY" class="pri">Teach me to land</button><button id="wN">I've flown before</button></div></div></div>
 <div id="teach" class="sheet"><div><h3 id="tT"></h3><p id="tN"></p><div class="col"><button id="tGo" class="pri">Got it</button></div></div></div>
 <div id="load"><h2>Full Flaps</h2><p id="loadT">Preparing the runway</p></div>
+<script>
+// If a load goes wrong (a bad connection, or an update landing at that moment), clear the saved copy and try again by itself.
+function heal() { if (window.booted) return; window.booted = 1; let n = 0; try { n = +sessionStorage.heal || 0; sessionStorage.heal = n + 1; } catch { n = 9; } if (n > 2) { document.getElementById('loadT').textContent = "The game couldn't load. Check your connection and reload the page."; return; }
+  Promise.allSettled([window.caches ? caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))) : 0, navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(r => Promise.all(r.map(x => x.unregister()))) : 0]).then(() => setTimeout(() => location.reload(), 1500 + n * 2500)); }
+addEventListener('error', e => { if (!window.booted && (e.target?.tagName === 'SCRIPT' || e.error instanceof SyntaxError || /module|import|export/i.test(e.message || ''))) heal(); }, true);
+</script>
 <script type="module" src="src/main.js"></script>
 </body></html>

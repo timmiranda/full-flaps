@@ -14,7 +14,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-save playwright-core
       - run: node studio/deploy.mjs prepare
-      - run: node tests/live.mjs
+      - run: sleep 20 && node tests/live.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: shots, path: shots }
