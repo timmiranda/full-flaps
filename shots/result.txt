@@ -1,0 +1,5 @@
+41s    https://fullflaps.app/?q=low | native false share false | load -  | sheet none  | undefined kt
+79s OK opened on the welcome screen https://fullflaps.app/?q=low | native true share true | load off Cleared to land | sheet welcome Welcome aboard | 0 kt
+82s OK skip goes to today's challenge https://fullflaps.app/?q=low | native true share true | load off Cleared to land | sheet brief Today's challenge: Orbiter Horizon | 0 kt
+91s OK flying https://fullflaps.app/?q=low | native true share true | load off Cleared to land | sheet none  | 356 kt
+110s OK back pauses the flight https://fullflaps.app/?q=low | native true share true | load off Cleared to land | sheet paused Paused | 371 kt

@@ -1,0 +1,30 @@
+12-23 20:24:02.234  1858  1858 D Capacitor: Starting BridgeActivity
+12-23 20:24:02.257  1858  1858 D Capacitor: Registering plugin instance: CapacitorCookies
+12-23 20:24:02.262  1858  1858 D Capacitor: Registering plugin instance: WebView
+12-23 20:24:02.263  1858  1858 D Capacitor: Registering plugin instance: CapacitorHttp
+12-23 20:24:02.266  1858  1858 D Capacitor: Registering plugin instance: SystemBars
+12-23 20:24:02.268  1858  1858 D Capacitor: Registering plugin instance: Haptics
+12-23 20:24:02.270  1858  1858 D Capacitor: Registering plugin instance: Share
+12-23 20:24:02.285  1858  1858 W Capacitor: Unable to read file at path public/plugins
+12-23 20:24:02.302  1858  1858 D Capacitor: Loading app at https://fullflaps.app
+12-23 20:24:02.359  1858  1858 D Capacitor: App started
+12-23 20:24:02.365  1858  1858 D Capacitor: App resumed
+12-23 20:24:02.990  1858  1858 D Capacitor: App paused
+12-23 20:24:03.089  1858  1858 D Capacitor: App stopped
+12-23 20:24:03.101  1858  1858 D Capacitor: Saving instance state!
+12-23 20:24:03.164  1858  1858 D Capacitor: App destroyed
+12-23 20:24:03.545  1858  1858 D Capacitor: Starting BridgeActivity
+12-23 20:24:03.553  1858  1858 D Capacitor: Registering plugin instance: CapacitorCookies
+12-23 20:24:03.559  1858  1858 D Capacitor: Registering plugin instance: WebView
+12-23 20:24:03.560  1858  1858 D Capacitor: Registering plugin instance: CapacitorHttp
+12-23 20:24:03.560  1858  1858 D Capacitor: Registering plugin instance: SystemBars
+12-23 20:24:03.561  1858  1858 D Capacitor: Registering plugin instance: Haptics
+12-23 20:24:03.564  1858  1858 D Capacitor: Registering plugin instance: Share
+12-23 20:24:03.596  1858  1858 W Capacitor: Unable to read file at path public/plugins
+12-23 20:24:03.603  1858  1858 D Capacitor: Loading app at https://fullflaps.app
+12-23 20:24:04.056  1858  1858 D Capacitor: App started
+12-23 20:24:04.059  1858  1858 D Capacitor: App resumed
+12-23 20:24:04.331  1858  1991 D Capacitor: Handling local request: https://localhost/offline.html
+12-23 20:24:23.190  1858  1858 W Capacitor/Console: File: https://fullflaps.app/vendor/three.core.min.js - Line 6 - Msg: THREE.WebGLRenderer: Texture has been resized from (2048x6144) to (1365x4096).
+12-23 20:26:00.414  1858  1858 I FullFlaps: back
+12-23 20:26:00.941  1858  1858 I FullFlaps: back, used by the game: true
