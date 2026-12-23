@@ -1,0 +1,53 @@
+{
+ "duration": 41.541666666666664,
+ "events": [
+  {
+   "k": "touch",
+   "t": 28.058333333333334,
+   "i": 0
+  }
+ ],
+ "count": 1,
+ "winner": "Orbiter Horizon",
+ "fps": 24,
+ "music": "afterburner",
+ "lines": [
+  {
+   "t": 0.15,
+   "say": "Yes, you can land the space shuttle in this game."
+  },
+  {
+   "t": 3.57,
+   "say": "There are no engines. You're flying a glider the size of an airliner, and you get one shot at the runway."
+  },
+  {
+   "t": 9.73,
+   "say": "You come in way too fast. So the tail splits open. That is your speed brake."
+  },
+  {
+   "t": 14.44,
+   "say": "Nose down, holding three hundred knots."
+  },
+  {
+   "t": 18.02,
+   "say": "At eighteen hundred feet, you pull up."
+  },
+  {
+   "t": 21.61,
+   "say": "Now hold the nose up and wait for the runway to come to you."
+  },
+  {
+   "t": 28.16,
+   "say": "Touchdown! One hundred and eighty two feet a minute. That's smooth."
+  },
+  {
+   "t": 32.19,
+   "say": "Nose down, pop the drag chute, and stop in the zone."
+  },
+  {
+   "t": 36.61,
+   "say": "This one scored nine hundred and fifty four. What would you get?",
+   "cap": "This one scored 954. What would you get?"
+  }
+ ]
+}
