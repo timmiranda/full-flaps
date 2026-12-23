@@ -30,4 +30,5 @@ jobs:
           python3 -m venv /tmp/voice && . /tmp/voice/bin/activate && pip install -q kokoro-onnx==0.6.1 soundfile scipy
           npm install --no-save playwright-core wrangler
           node studio/daily.mjs films
+          git checkout -- . && git pull --ff-only origin main   # publish the newest game, even if it changed while the films were being made
           node studio/deploy.mjs

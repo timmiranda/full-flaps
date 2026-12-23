@@ -3,6 +3,7 @@
 //   node studio/deploy.mjs prepare   works out the site address and studio key for the other steps
 //   node studio/deploy.mjs           makes the database if it's missing, then publishes the game
 import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { release } from './stage.mjs';
 const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: acc, GITHUB_ENV, GITHUB_STEP_SUMMARY } = process.env, API = process.env.CF_API || 'https://api.cloudflare.com/client/v4', NAME = 'full-flaps';
 if (!token || !acc) { console.error('Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the repository settings first (see LAUNCH.md).'); process.exit(1); }
 const key = createHash('sha256').update('studio:' + token).digest('hex');   // private key between the video job and the server, made from the token so there is no extra password to keep
@@ -15,5 +16,5 @@ const list = () => { const t = wr(['d1', 'list', '--json']); return JSON.parse(t
 writeFileSync('wrangler.jsonc', readFileSync('wrangler.jsonc', 'utf8').replace(/"database_id":\s*"[^"]*"/, `"database_id": "${db.uuid}"`)); wr(['d1', 'execute', NAME, '--remote', '--yes', '--file', 'server/schema.sql']);
 execFileSync('node', ['build-www.mjs'], { stdio: 'inherit' });
 if (!existsSync('www/films/latest.json')) try { const r = await fetch(`${url}/films/latest.json`); if (r.ok) { const t = await r.text(), L = JSON.parse(t); mkdirSync('www/films', { recursive: true }); for (const f of [L.recap, L.challenge].filter(Boolean)) { const n = f.url.split('/').pop(), b = await fetch(`${url}/films/${n}`); if (/^[\w-]+\.mp4$/.test(n) && b.ok) writeFileSync(`www/films/${n}`, Buffer.from(await b.arrayBuffer())); } writeFileSync('www/films/latest.json', t); } } catch { }   // a new version of the game keeps today's videos online
-writeFileSync('.secrets.json', JSON.stringify({ STUDIO_KEY: key })); try { wr(['deploy', '--secrets-file', '.secrets.json'], { stdio: 'inherit' }); } finally { rmSync('.secrets.json', { force: true }); }
+writeFileSync('.secrets.json', JSON.stringify({ STUDIO_KEY: key })); try { await release(url, () => wr(['deploy', '--secrets-file', '.secrets.json'], { stdio: 'inherit' })); } finally { rmSync('.secrets.json', { force: true }); }
 console.log(`\nThe game is live at ${url}`); if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `## The game is live\n${url}\n`);
