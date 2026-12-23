@@ -12,10 +12,11 @@ const FILMS = {
     { say: `Touchdown! ${k.fpmWords} feet a minute.`, cam: 'fixed', at: k.td - 3, delay: 3.1, min: 6.6, max: 80, fill: 1 },
     { ...both((x) => `That's ${x} points for ${k.name}, the best of the day.`, k.score), cam: 'orbit', at: k.end - 9, a: 1.15, b: .75, r: 2.1, h: .14, min: 4.2, title: k.name, sub: `${k.score} points` },
     { say: "There's a new plane every day. Tomorrow, this could be you.", cam: 'orbit', at: k.end - 4.6, a: .75, b: .35, r: 2.1, h: .14, min: 4, tail: 1.2, title: 'Your turn', sub: 'Play free. Link in bio.' }]; } },
-  shuttle: { sc: ['orbiter', 'spaceport', 'scattered', 'dawn', 6], bot: 104, build: (k) => [
+  shuttle: { sc: ['orbiter', 'spaceport', 'scattered', 'dawn', 6], bot: 172, build: (k) => [
     { say: 'Yes, you can land the space shuttle in this game.', cam: 'orbit', at: 3, rate: 1, a: .35, b: 1.0, h: .3, min: 3.4, title: 'Land the space shuttle' },
-    { say: "There are no engines. You're flying a glider the size of an airliner, and you get one shot at the runway.", cam: 'chase', at: 24.2 },
-    { say: 'So you dive. Nose down, holding about two hundred and eighty five knots.', cam: 'pit', at: 30, tilt: -.14 },
+    { say: "There are no engines. You're flying a glider the size of an airliner, and you get one shot at the runway.", cam: 'chase', at: 14 },
+    { say: 'You come in way too fast. So the tail splits open. That is your speed brake.', cam: 'orbit', at: 24, a: 2.45, b: 2.9, r: 1.7, h: .3 },
+    { say: 'Nose down, holding three hundred knots.', cam: 'pit', at: 47, tilt: -.14, min: 3.6 },
     { say: 'At eighteen hundred feet, you pull up.', cam: 'chase', at: k.pull - 1.2, x: -.5, min: 3.6 },
     { say: 'Now hold the nose up and wait for the runway to come to you.', cam: 'pit', at: k.td - 9.5, tilt: -.1, min: 4 },
     { say: `Touchdown! ${k.fpmWords} feet a minute. That's soft.`, cam: 'fixed', at: k.td - 2.6, delay: 2.7, min: 6.6, max: 60, fill: 1 },
