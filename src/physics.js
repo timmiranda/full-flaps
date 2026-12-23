@@ -6,10 +6,13 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // How fast each engine answers the lever (1 = about a second to get most of the way).
-const RESP = { trainer: 5, commuter: 2.4, bizjet: 1.15, narrow: .95, wide: .68, jumbo: .75, super: .68, airlifter: .8, wing: .9, attack: .85, fighter: 1.6, carrierjet: 1.7, sst: 1.3 };
+const RESP = { trainer: 5, classic: 5, commuter: 2.4, bizjet: 1.15, narrow: .95, wide: .68, jumbo: .75, super: .68, airlifter: .8, wing: .9, attack: .85, fighter: 1.6, carrierjet: 1.7, sst: 1.3 };
+export const OGS = 300;   // knots the shuttle holds down its steep outer path
+// How fast the shuttle should be going at each point: 300 on the steep path, then bleeding off to touchdown.
+export const vWant = (f, z) => z > 2800 ? OGS : f.vref + (OGS - f.vref) * clamp((z + f.aim) / 3000, 0, 1) ** .8;
 export function pathAlt(f, site, z) {                       // desired wheel height above the runway
   if (f.glider) { const outer = (z - 1500) * Math.tan(18.5 * D), inner = Math.max(0, (z + f.aim) * Math.tan(1.6 * D));
-    const k = 110, m = Math.max(outer, inner), d = Math.abs(outer - inner); return m + Math.max(0, k - d) ** 2 / (4 * k); }
+    const k = 480, m = Math.max(outer, inner), d = Math.abs(outer - inner); return m + Math.max(0, k - d) ** 2 / (4 * k); }
   return Math.max(0, (z + f.aim) * Math.tan(f.gs * D));
 }
 export class Flight {
@@ -19,7 +22,7 @@ export class Flight {
   }
   reset() {
     this.lv = undefined; this.scan = 0; this.crashed = false; this.dv = 0; this.offRwy = false; this.beta = 0; this.wireV = 0; this.stalling = false;                  // a restart must equal a fresh start
-    const f = this.f, V = (f.glider ? 285 : f.vref * 1.06) * KT, z = f.start, gs = f.glider ? 18.5 : f.gs;
+    const f = this.f, V = (f.glider ? 350 : f.vref * 1.06) * KT, z = f.start, gs = f.glider ? 18.5 : f.gs;
     this.t = 0; this.pos = [this.sc.offset, pathAlt(f, this.site, z) + f.gearH + this.deck + (this.sc.high || 0), z];
     const a = this.sc.windOff * D, w = this.sc.windKt * KT + (this.site.carrier ? 9 : 0);
     this.windBase = this.site.carrier ? [Math.sin(a) * this.sc.windKt * KT, 0, w] : [Math.sin(a) * w, 0, Math.cos(a) * w];
@@ -28,9 +31,9 @@ export class Flight {
     const g = gs * D, gsV = V;
     this.vel = [0, -Math.sin(g) * gsV, -Math.cos(g) * gsV + this.windBase[2]];
     this.roll = 0; this.pitch = (this.aoaFor(V) - gs + .6) * D; this.pr = 0; this.rr = 0; this.yr = 0;
-    this.lever = f.glider ? .35 : .5; this.spool = this.lever; this.brk = 0;
+    this.lever = f.glider ? 1 : .5; this.spool = this.lever; this.brk = 0;
     this.onGround = false; this.noseDown = false; this.spoil = 0; this.chute = 0; this.gear = 1; this.touch = null; this.bounces = 0; this.rookie = false;
-    this.wire = 0; this.done = false; this.result = null; this.events = []; this.nz = 1; this.offRwy = false; this.maxDev = 0; this.manual = false; this.vs = this.vel[1];
+    this.rvD = 0; this.rv = 0; this.wire = 0; this.done = false; this.result = null; this.events = []; this.nz = 1; this.offRwy = false; this.maxDev = 0; this.manual = false; this.vs = this.vel[1];
     this.heave = 0; this.comp = 0; this.bolter = false; this.alpha = f.aoa * D; this.ias = V; this.kt = V / KT; this.agl = this.pos[1] - f.gearH - this.deck; this.gs = V;
   }
   aoaFor(V) { const f = this.f, r = V / (f.vref * KT); return f.aoa - 9 + 9 / (r * r); }
@@ -49,6 +52,7 @@ export class Flight {
     const q = s.seed % 97, tb = s.turb, n = (a, b) => Math.sin(t * a + q * b) * .6 + Math.sin(t * a * 2.17 + q * b * 1.7) * .4;
     const agl = this.pos[1] - f.gearH - this.deck, fade = clamp(agl / 30, .25, 1);
     this.wind = [this.windBase[0] * (1 + .35 * tb * n(.7, 3)) + 3 * tb * n(1.3, 5) * fade, 2.2 * tb * n(1.1, 7) * fade, this.windBase[2] * (1 + .4 * tb * n(.5, 11)) + 2.4 * tb * n(.9, 2) * fade];
+    if (f.glider) this.wind[2] += 7 * Math.sin(this.pos[1] / 520 + q) * clamp((agl - 250) / 500, 0, 1);   // the wind changes with height, so the shuttle's speed keeps drifting and the speed brake has to follow
     // attitude basis (yaw, pitch, roll)
     const cy = Math.cos(this.hdg), sy = Math.sin(this.hdg), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), cr = Math.cos(this.roll), sr = Math.sin(this.roll);
     const F = [sy * cp, sp, -cy * cp];
@@ -71,10 +75,13 @@ export class Flight {
     } else if (!c.autoT && !this.onGround) this.manual = true;
     if (this.onGround && !f.noflare && c.brake > 0) lever = 0;
     if (this.sc.dead) lever = 0; if (c.rookie) this.rookie = true;
+    // Reverse thrust: only with the wheels on the ground and the lever pulled below idle. The sleeves take a moment to open, then the engines spool up again.
+    const RV = this.onGround && f.rev && this.sc.day !== 1 && !this.sc.dead && c.lever < 0 ? Math.min(1, -c.lever) : 0; if (RV || this.rvD > 0) lever = 0;
+    this.rvD = clamp(this.rvD + (RV ? dt : -dt) / (f.engine === 'prop' ? .5 : 1.3), 0, 1); this.rv += ((RV && this.rvD >= 1 ? .3 + .7 * RV : 0) - this.rv) * (1 - Math.exp(-dt * (f.engine === 'prop' ? 3 : 1.7)));
     this.lever = lever;
     this.spool += (lever - this.spool) * (1 - Math.exp(-dt * (this.sc.day === 1 ? f.engine === 'prop' ? 2.6 : f.mil ? 1.8 : 1.15 : (RESP[f.id] || 1) * (f.engine === 'prop' ? 1 : .55 + .9 * this.spool))));   // a big fan is slow to wake up from idle, a piston answers at once
     let T = thOf(this.spool); if (this.sc.dead) T = 0; if (f.engine === 'prop' && this.sc.day !== 1) T -= .035 * (1 - this.spool) ** 3 * Math.min(1, V / 40); const sb = f.glider ? 1 - lever : 0;
-    const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? .12 * (sb - .5) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
+    const dr = (f.cd0 * (1 - .15 * ge) + (f.glider ? .19 * (sb - .45) : 0) + (this.onGround ? .05 * this.spoil : 0)) * qn + f.k * cl * cl * qn * (1 - .35 * ge) + .1 * Math.abs(Math.sin(be)) * qn;
     const lift = qn * cl, side = -be * qn * 2.6; this.nz = lift;
     const acc = [0, 1, 2].map(i => G * (L[i] / Ll * lift - wdir[i] * dr + F[i] * T + R[i] * side)); acc[1] -= G;
     // stick commands a rate; hands off holds attitude and eases the wings level
@@ -143,7 +150,7 @@ export class Flight {
     if (lift > 1.03 && this.pitch > 2 * D && c.y > .2 && !car) { this.vel[1] = .4; this.pos[1] += .05; this.onGround = false; return; }
     this.brk += ((c.brake || 0) - this.brk) * (1 - Math.exp(-dt * 4));
     const grip = this.wx.snow ? .5 : this.wx.wet > .5 ? .72 : 1; let a = .018 + this.brk * f.brake * grip * (this.noseDown ? 1 : .35);
-    if (this.kt > 55) a += this.brk * f.rev;
+    if (this.sc.day === 1) { if (this.kt > 55) a += this.brk * .1; } else if (this.rv > .01) a += f.rev * this.rv * (f.revLow ? 1 : clamp((this.kt - 15) / 45, .2, 1));   // fan reversers fade as the plane slows; propellers and the airlifter's don't
     if (this.offRwy) a += .22;
     if (f.chute && this.noseDown && this.kt < 190 && this.chute === 0) { this.chute = .01; this.events.push('chute'); }
     if (this.chute) { this.chute = Math.min(1, this.chute + dt * .8); a += .16 * this.chute * qn; }

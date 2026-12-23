@@ -8,21 +8,24 @@ const A = (o) => ({ aoa: 6, tw: .28, cd0: .068, k: .05, pr: 5, rr: 22, crash: 5.
   start: 3100, panel: 'glass', engine: 'jet', bank: 40, stall: 9, ...o });
 export const FLEET = {
   trainer:   A({ name: 'Kestrel 20', kind: 'Flight-school trainer', len: 8.3, span: 11, vref: 63, tw: .3, cd0: .085, pr: 9, rr: 40, crash: 4, aim: 130, gs: 3.6, start: 1500, rev: 0, panel: 'steam', engine: 'prop', gearH: 1.45, mgz: .35, nose: 3.3, eye: [-.28, .42, -.15], spoil: 1, note: 'Light as a leaf. Every gust moves it.' }),
-  commuter:  A({ name: 'Heron 70', kind: 'Twin turboprop', len: 27.2, span: 27, vref: 108, tw: .3, cd0: .08, pr: 6, rr: 26, aim: 260, start: 2500, engine: 'prop', gearH: 2.5, mgz: .9, nose: 12.4, eye: [-.5, .75, -10.1], spoil: .7, note: 'Big props, short strips, long wings.' }),
-  bizjet:    A({ name: 'Solano 6', kind: 'Long-range business jet', len: 29.5, span: 28.5, vref: 119, tw: .33, pr: 6.5, rr: 32, aim: 280, start: 2700, gearH: 2.35, mgz: 1.1, nose: 14.6, eye: [-.45, .55, -11.9], spoil: .35, note: 'Slippery. Carry extra speed and it floats.' }),
-  narrow:    A({ name: 'Meridian 200', kind: 'Narrow-body airliner', len: 37.6, span: 35.8, vref: 136, gearH: 3.7, mgz: 1.7, nose: 17.6, eye: [-.55, .65, -15.7], spoil: .35, note: 'The workhorse. Honest and predictable.' }),
+  commuter:  A({ name: 'Heron 70', kind: 'Twin turboprop', len: 27.2, span: 27, vref: 108, tw: .3, cd0: .08, pr: 6, rr: 26, aim: 260, start: 2500, engine: 'prop', gearH: 2.5, mgz: .9, nose: 12.4, eye: [-.5, .75, -10.1], spoil: .7, rev: .16, revLow: 1, note: 'Big props, short strips, long wings.' }),
+  bizjet:    A({ name: 'Solano 6', kind: 'Long-range business jet', len: 29.5, span: 28.5, vref: 119, tw: .33, pr: 6.5, rr: 32, aim: 280, start: 2700, gearH: 2.35, mgz: 1.1, nose: 14.6, eye: [-.45, .55, -11.9], spoil: .35, rev: .12, note: 'Slippery. Carry extra speed and it floats.' }),
+  narrow:    A({ name: 'Meridian 200', kind: 'Narrow-body airliner', len: 37.6, span: 35.8, vref: 136, gearH: 3.7, mgz: 1.7, nose: 17.6, eye: [-.55, .65, -15.7], spoil: .35, rev: .11, note: 'The workhorse. Honest and predictable.' }),
   wide:      A({ name: 'Meridian 700', kind: 'Wide-body twin', len: 70, span: 64.8, vref: 146, pr: 4.2, rr: 17, gearH: 5.9, mgz: 2.6, nose: 33.4, eye: [-.6, 1.3, -30.8], spoil: .35, aim: 380, note: 'You sit a long way ahead of the wheels.' }),
   jumbo:     A({ name: 'Monarch 400', kind: 'Four-engine jumbo', len: 70.6, span: 64.4, vref: 150, pr: 3.9, rr: 15, gearH: 5.9, mgz: 2.4, nose: 33.6, eye: [-.6, 4.6, -29.2], spoil: .4, aim: 400, note: 'The queen. Plan everything early.' }),
-  super:     A({ name: 'Monarch 800', kind: 'Double-deck super-heavy', len: 72.7, span: 79.8, vref: 139, pr: 3.6, rr: 14, gearH: 6.6, mgz: 2.4, nose: 34.6, eye: [-.6, .6, -31.4], spoil: .4, aim: 400, note: 'Five hundred seats and a lot of inertia.' }),
-  airlifter: A({ name: 'Goliath', kind: 'Military airlifter', len: 53, span: 51.7, vref: 118, cd0: .085, pr: 4.6, rr: 19, gearH: 3.7, mgz: 1.6, nose: 25, eye: [-.7, 1.6, -22.4], spoil: .35, rev: .17, aim: 260, gs: 3.4, start: 2700, crash: 6.5, mil: 1, panel: 'hud', note: 'Built to be planted firmly on short strips.' }),
+  super:     A({ name: 'Monarch 800', kind: 'Double-deck super-heavy', len: 72.7, span: 79.8, vref: 139, pr: 3.6, rr: 14, gearH: 6.6, mgz: 2.4, nose: 34.6, eye: [-.6, .6, -31.4], spoil: .4, rev: .06, aim: 400, note: 'Five hundred seats and a lot of inertia.' }),
+  airlifter: A({ name: 'Goliath', kind: 'Military airlifter', len: 53, span: 51.7, vref: 118, cd0: .085, pr: 4.6, rr: 19, gearH: 3.7, mgz: 1.6, nose: 25, eye: [-.7, 1.6, -22.4], spoil: .35, rev: .19, revLow: 1, aim: 260, gs: 3.4, start: 2700, crash: 6.5, mil: 1, panel: 'hud', note: 'Built to be planted firmly on short strips.' }),
   wing:      A({ name: 'Night Manta', kind: 'Stealth flying wing', len: 21, span: 52.4, vref: 138, cd0: .055, pr: 4.5, rr: 17, gearH: 3.1, mgz: 1.2, nose: 9.8, eye: [-.6, 1.15, -6.6], spoil: .5, rev: 0, aim: 340, mil: 1, panel: 'glass', note: 'No tail. It wants to float forever.' }),
   fighter:   A({ name: 'Stiletto', kind: 'Lightweight fighter', len: 15, span: 10, vref: 146, aoa: 10, tw: .7, cd0: .085, pr: 13, rr: 85, bank: 70, gearH: 1.85, mgz: .8, nose: 8.6, eye: [0, .95, -4.3], spoil: .6, rev: 0, aim: 260, start: 3200, crash: 5.5, mil: 1, panel: 'hud', note: 'Twitchy. Small inputs.' }),
   attack:    A({ name: 'Warthorn', kind: 'Close-support attack jet', len: 16.3, span: 17.5, vref: 124, tw: .4, cd0: .085, pr: 9, rr: 45, bank: 60, gearH: 2.0, mgz: .6, nose: 7.7, eye: [0, .9, -4.4], spoil: .4, rev: 0, aim: 240, start: 2700, crash: 6, mil: 1, panel: 'hud', note: 'Slow, tough and steady.' }),
   carrierjet:A({ name: 'Tidehawk', kind: 'Carrier strike fighter', len: 18.3, span: 13.6, vref: 138, aoa: 8.5, tw: .62, cd0: .1, pr: 11, rr: 65, bank: 60, gearH: 2.2, mgz: 1.1, nose: 9.6, eye: [0, 1.0, -5.3], spoil: .8, rev: 0, aim: 72, gs: 3.5, start: 2300, crash: 8.8, mil: 1, panel: 'hud', noflare: 1, note: 'No flare. Fly it onto the deck and hook a wire.' }),
-  orbiter:   A({ name: 'Orbiter Horizon', kind: 'Space shuttle', len: 37, span: 23.8, vref: 200, aoa: 9, tw: 0, cd0: .125, k: .1, pr: 6, rr: 26, gearH: 4.2, mgz: 2.2, nose: 18.8, eye: [-.6, 1.55, -14.6], spoil: .8, rev: 0, brake: .24, aim: 760, start: 9700, crash: 4.6, mil: 1, panel: 'hud', chute: 1, glider: 1, note: 'No engines and no second try. Pull up at 1,800 ft.' }),
-  sst:       A({ name: 'Aurora SST', kind: 'Supersonic airliner', len: 61.7, span: 25.6, vref: 162, aoa: 11, tw: .38, cd0: .075, k: .075, pr: 5.5, rr: 24, gearH: 5.6, mgz: 2.8, nose: 32.5, eye: [-.4, .6, -26.5], spoil: .7, aim: 380, start: 3400, note: 'Lands nose-high. Mind the tail.' }),
+  orbiter:   A({ name: 'Orbiter Horizon', kind: 'Space shuttle', len: 37, span: 23.8, vref: 200, aoa: 9, tw: 0, cd0: .125, k: .1, pr: 6, rr: 26, gearH: 4.2, mgz: 2.2, nose: 18.8, eye: [-.6, 1.55, -14.6], spoil: .8, rev: 0, brake: .24, aim: 760, start: 12600, crash: 4.6, mil: 1, panel: 'hud', chute: 1, glider: 1, note: 'No engines and no second try. You arrive fast, so work the speed brake.' }),
+  sst:       A({ name: 'Aurora SST', kind: 'Supersonic airliner', len: 61.7, span: 25.6, vref: 162, aoa: 11, tw: .38, cd0: .075, k: .075, pr: 5.5, rr: 24, gearH: 5.6, mgz: 2.8, nose: 32.5, eye: [-.4, .6, -26.5], spoil: .7, rev: .13, aim: 380, start: 3400, note: 'Lands nose-high. Mind the tail.' }),
 };
+// The trainer's older sister: same airframe, round dials. Dealt in place of the trainer every other time it comes up.
+FLEET.classic = { ...FLEET.trainer, name: 'Kestrel 12', kind: 'Classic single-prop', note: 'Six round dials, no screens. Fly it the old way.' };
 for (const k in FLEET) FLEET[k].id = k;
+const light = (id) => id === 'trainer' || id === 'classic';
 
 // Real runways and real ground (sat: 2), except the names of a few. sat: 1 is the Cape, made earlier with its own tools. L,W metres. water: 'approach' | 'sides' | 'right'
 export const SITES = {
@@ -80,12 +83,12 @@ export const levelFor = (n, id) => n < 2 ? undefined : Math.min(WEEK[dayDate(n).
 export const startText = (sc) => { const m = Math.round(Math.abs(sc.offset) / 10) * 10; return m < 100 ? 'Lined up' : `${m} m ${sc.offset < 0 ? 'left' : 'right'} of the line${sc.high > 8 ? ', high' : sc.high < -8 ? ', low' : ''}`; };
 export function makeScenario(id, site, wx, tod, seed, day = 0, level) {
   const r = rng(seed), W = WEATHER[wx], f = FLEET[id], S = SITES[site];
-  const lim = id === 'trainer' ? 13 : id === 'orbiter' ? 12 : 40;
+  const lim = light(id) ? 13 : id === 'orbiter' ? 12 : 40;
   const wk = Math.min(lim, W.wind * (.65 + .35 * r()));
   let side = (r() < .5 ? -1 : 1) * (W.id === 'windy' ? 72 : 20 + r() * 60);   // degrees off the nose
   if (S.carrier) side *= .12;
   return { day, plane: id, site, weather: wx, time: tod, seed, windKt: Math.round(wk), windOff: side,
-    turb: W.turb * (id === 'trainer' ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(day !== 1 && !S.carrier ? { tz: Math.round(Math.max(45, f.aim * .35)), sz: Math.round(Math.max(20, Math.min(36, f.len * .5))) } : {}), ...(level > 0 ? wide(f, S, level, r) : {}) };   // tz, sz: half the length of the touchdown and stopping zones, in metres. Day 1 was flown with a line.
+    turb: W.turb * (light(id) ? .7 : 1), offset: (r() - .5) * (f.glider ? 160 : 120), high: 0, stop: stopLine(f, S, W), ...(day !== 1 && !S.carrier ? { tz: Math.round(Math.max(45, f.aim * .35)), sz: Math.round(Math.max(20, Math.min(36, f.len * .5))) } : {}), ...(level > 0 ? wide(f, S, level, r) : {}) };   // tz, sz: half the length of the touchdown and stopping zones, in metres. Day 1 was flown with a line.
 }
 function wide(f, S, level, r) {   // scaled to the plane's distance out, so a small trainer gets a small detour
   const k = f.start * (S.carrier ? .6 : f.glider ? .5 : 1), side = r() < .5 ? -1 : 1, a = level === 2 ? .125 + r() * .035 : .065 + r() * .03;
@@ -105,9 +108,9 @@ const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['orbiter', 'spacep
 export function daily(n) {
   if (n <= LAUNCH.length) return makeScenario(...LAUNCH[n - 1], 5000 + n * 31, n, levelFor(n, LAUNCH[n - 1][0]));
   const block = Math.floor((n - 1) / 14), idx = (n - 1) % 14;
-  const order = shuffle(Object.keys(FLEET), rng(9176 + block * 77));
+  const order = shuffle(Object.keys(FLEET).filter(k => k !== 'classic'), rng(9176 + block * 77));
   const sites = shuffle(Object.keys(SITES).filter(k => k !== 'carrier'), rng(4401 + block * 131));
-  const id = order[idx], r = rng(70001 + n * 7919), f = FLEET[id];
+  const id = order[idx] === 'trainer' && block % 2 ? 'classic' : order[idx], r = rng(70001 + n * 7919), f = FLEET[id];
   let site;
   if (id === 'carrierjet') site = 'carrier';
   else if (id === 'orbiter') site = r() < .65 ? 'spaceport' : 'desert';
@@ -116,7 +119,7 @@ export function daily(n) {
   let wx = pick(b === 'snow' || b === 'tundra' ? ['clear', 'scattered', 'snow', 'snow', 'windy', 'overcast'] : b === 'desert' ? ['clear', 'clear', 'scattered', 'windy', 'storm']
     : ['clear', 'scattered', 'scattered', 'overcast', 'windy', 'rain', 'storm', 'fog'], r);
   if (id === 'orbiter') wx = pick(['clear', 'scattered'], r);
-  if (id === 'trainer' && wx === 'storm') wx = 'scattered';
+  if (light(id) && wx === 'storm') wx = 'scattered';
   const tod = pick(['dawn', 'day', 'afternoon', 'golden', 'sunset', 'night'], r);
   return makeScenario(id, site, wx, tod, 5000 + n * 31, n, levelFor(n, id));
 }

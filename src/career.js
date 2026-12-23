@@ -1,6 +1,6 @@
 // The pilot career: pay, bank, ranks, missions, paint shop. Game money only, and it never buys points.
 import { book } from './scores.js'; import { FLEET } from './data.js';
-export const RATE = { trainer: 300, commuter: 550, bizjet: 700, narrow: 800, wide: 1100, jumbo: 1300, super: 1500, airlifter: 1000, wing: 1400, fighter: 1200, attack: 1000, carrierjet: 1800, orbiter: 2500, sst: 1800 };   // full pay for a perfect daily landing
+export const RATE = { trainer: 300, classic: 300, commuter: 550, bizjet: 700, narrow: 800, wide: 1100, jumbo: 1300, super: 1500, airlifter: 1000, wing: 1400, fighter: 1200, attack: 1000, carrierjet: 1800, orbiter: 2500, sst: 1800 };   // full pay for a perfect daily landing
 export const RANKS = [['Student Pilot', 0], ['Private Pilot', 1000], ['Commercial Pilot', 4000], ['First Officer', 12000], ['Captain', 30000], ['Senior Captain', 70000], ['Chief Pilot', 160000]];
 export const MODES = { rookie: { name: 'Rookie', note: 'Forgiving landings, all the helpers. Crashes are free. Score 15% lower, pay 70%.', pay: .7 }, pilot: { name: 'Pilot', note: 'The normal game. Turn helpers on or off in Settings.', pay: 1 }, ace: { name: 'Ace', note: 'No autothrottle, no flight assist, no gates. Double pay.', pay: 2 } };
 const WX = { windy: ['Crosswind', .3], storm: ['Thunderstorm', .4], fog: ['Fog', .3], snow: ['Snow', .2], rain: ['Heavy rain', .15] };
