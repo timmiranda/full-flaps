@@ -24,20 +24,20 @@ export const FLEET = {
 };
 for (const k in FLEET) FLEET[k].id = k;
 
-// Airports are stylised, not surveyed. L,W metres. water: 'approach' | 'sides' | 'right'
+// Real runways and real ground (sat: 2), except the names of a few. sat: 1 is the Cape, made earlier with its own tools. L,W metres. water: 'approach' | 'sides' | 'right'
 export const SITES = {
   spaceport: { name: 'Cape Spaceport', place: 'Florida, USA', L: 4572, W: 91, num: '15', biome: 'coast', amp: 0, trees: 'palm', water: 'sides', heavy: 1, vab: 1, sat: 1 },
-  orlando:   { name: 'Orlando', place: 'Florida, USA', L: 3659, W: 61, num: '18R', biome: 'coast', amp: 0, trees: 'mixed', lakes: 1, heavy: 1, terminal: 2, city: .3 },
-  maarten:   { name: 'Maho Beach', place: 'Sint Maarten', L: 2300, W: 45, num: '10', biome: 'tropic', amp: 330, trees: 'palm', water: 'approach', heavy: 1, terminal: 1 },
-  innsbruck: { name: 'Innsbruck', place: 'Tyrol, Austria', L: 2000, W: 45, num: '26', biome: 'alpine', amp: 2100, trees: 'conifer', terminal: 1, city: .25 },
-  queenstown:{ name: 'Queenstown', place: 'Otago, New Zealand', L: 1900, W: 30, num: '05', biome: 'highland', amp: 1700, trees: 'conifer', water: 'right', terminal: 1 },
-  desert:    { name: 'Mojave Dry Lake', place: 'California, USA', L: 4500, W: 91, num: '22', biome: 'desert', amp: 620, trees: null, heavy: 1, mil: 1 },
-  vegas:     { name: 'Las Vegas', place: 'Nevada, USA', L: 3800, W: 45, num: '26L', biome: 'desert', amp: 900, trees: 'palm', heavy: 1, terminal: 2, city: 1 },
-  denver:    { name: 'Denver', place: 'Colorado, USA', L: 3650, W: 45, num: '34R', biome: 'plains', amp: 1900, far: 1, trees: 'mixed', heavy: 1, terminal: 2 },
-  london:    { name: 'London', place: 'England, UK', L: 3300, W: 50, num: '27L', biome: 'fields', amp: 60, trees: 'mixed', heavy: 1, terminal: 2, city: .6 },
-  keflavik:  { name: 'Keflavík', place: 'Iceland', L: 3050, W: 60, num: '01', biome: 'tundra', amp: 420, trees: null, water: 'right', heavy: 1, terminal: 1 },
-  tromso:    { name: 'Tromsø', place: 'Arctic Norway', L: 2300, W: 45, num: '18', biome: 'snow', amp: 1100, trees: 'conifer', water: 'approach', terminal: 1, city: .2 },
-  hokkaido:  { name: 'New Chitose', place: 'Hokkaido, Japan', L: 3000, W: 60, num: '19R', biome: 'snow', amp: 500, trees: 'conifer', heavy: 1, terminal: 2 },
+  orlando:   { name: 'Orlando', place: 'Florida, USA', L: 3659, sat: 2, W: 61, num: '18R', biome: 'coast', amp: 0, trees: 'mixed', lakes: 1, heavy: 1, terminal: 2, city: .3 },
+  maarten:   { name: 'Maho Beach', place: 'Sint Maarten', L: 2300, W: 45, num: '10', sat: 2, short: 110, biome: 'tropic', amp: 330, trees: 'palm', water: 'approach', heavy: 1, terminal: 1 },
+  innsbruck: { name: 'Innsbruck', place: 'Tyrol, Austria', L: 2000, sat: 2, W: 45, num: '26', biome: 'alpine', amp: 2100, trees: 'conifer', terminal: 1, city: .25 },
+  queenstown:{ name: 'Queenstown', place: 'Otago, New Zealand', L: 1890, sat: 2, W: 30, num: '05', biome: 'highland', amp: 1700, trees: 'conifer', water: 'right', terminal: 1 },
+  desert:    { name: 'Mojave Dry Lake', place: 'California, USA', L: 4579, W: 91, num: '23L', sat: 2, soft: 1, biome: 'desert', amp: 620, trees: null, heavy: 1, mil: 1 },
+  vegas:     { name: 'Las Vegas', place: 'Nevada, USA', L: 4522, W: 46, num: '26R', sat: 2, biome: 'desert', amp: 900, trees: 'palm', heavy: 1, terminal: 2, city: 1 },
+  denver:    { name: 'Denver', place: 'Colorado, USA', L: 3658, sat: 2, W: 45, num: '34R', biome: 'plains', amp: 1900, far: 1, trees: 'mixed', heavy: 1, terminal: 2 },
+  london:    { name: 'London', place: 'England, UK', L: 3660, sat: 2, soft: 1, W: 50, num: '27L', biome: 'fields', amp: 60, trees: 'mixed', heavy: 1, terminal: 2, city: .6 },
+  keflavik:  { name: 'Keflavík', place: 'Iceland', L: 3054, sat: 2, soft: 1, W: 60, num: '01', biome: 'tundra', amp: 420, trees: null, water: 'right', heavy: 1, terminal: 1 },
+  tromso:    { name: 'Tromsø', place: 'Arctic Norway', L: 2450, sat: 2, soft: 1, W: 45, num: '18', biome: 'snow', amp: 1100, trees: 'conifer', water: 'approach', terminal: 1, city: .2 },
+  hokkaido:  { name: 'New Chitose', place: 'Hokkaido, Japan', L: 3000, sat: 2, soft: 1, W: 60, num: '19R', biome: 'snow', amp: 500, trees: 'conifer', heavy: 1, terminal: 2 },
   carrier:   { name: 'USS Resolute', place: 'Open ocean', carrier: 1, L: 214, W: 26, num: '', biome: 'ocean', amp: 0 },
 };
 for (const k in SITES) SITES[k].id = k;
@@ -57,6 +57,10 @@ for (const k in WEATHER) WEATHER[k].id = k;
 export const TIMES = { dawn: { name: 'Dawn', el: 5, az: 62 }, day: { name: 'Midday', el: 48, az: 128 }, afternoon: { name: 'Afternoon', el: 27, az: -125 },
   golden: { name: 'Golden hour', el: 8, az: -52 }, sunset: { name: 'Sunset', el: 2.2, az: -24 }, night: { name: 'Night', el: 32, az: -40, night: 1 } };
 for (const k in TIMES) TIMES[k].id = k;
+
+// Who made each airport's pictures. Shown while you're there, and in full in Settings.
+const EOX = 'EOX, modified Copernicus Sentinel data', OSM = '© OpenStreetMap contributors';
+export const credit = (id) => { const s = SITES[id]; return !s?.sat ? '' : s.sat === 1 ? 'Photos: USGS, USDA' : `Photos: ${{ orlando: 'USGS', vegas: 'USGS', denver: 'USGS', innsbruck: 'basemap.at, EOX', queenstown: 'LINZ CC BY 4.0, EOX', maarten: 'IGN, EOX' }[id] || EOX}. Buildings: ${OSM}`; };
 
 export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };

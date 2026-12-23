@@ -17,11 +17,12 @@ for n in sys.argv[2:]:
     h, w = near.shape[:2]; u, v = np.meshgrid(((np.arange(w) + .5) / w * 2 - 1) * 1500, -1100 + ((np.arange(h) + .5) / h * 2 - 1) * 4500); X, Y = ((u + R) / (2 * R) * W - .5).astype(np.float32), ((v - cz + R) / (2 * R) * H - .5).astype(np.float32); nw = cv2.remap(big, X, Y, cv2.INTER_CUBIC).clip(0, 1)
     far, near = sea(far, big, 220, deep), sea(near, nw, 400, deep)
     land = big < .5; m0 = lum(far)[land].mean(); g = math.log(98 / 255) / math.log(m0 / 255); g = min(1.12, max(.6, g)); print(n, 'land', round(float(m0)), 'gamma', round(g, 2))
+    if n == 'desert': tone = lambda im: (lum(im)[..., None] * .55 + im * .45) * np.array([.62, .66, .70], np.float32); far, near = tone(far), tone(near); g = 1.5; far = G(far, .1) if 0 else far   # the satellite picture is overexposed here
     grade = lambda im: np.clip(255 * (np.clip(im, 0, 255) / 255) ** g * np.array([.96, 1, 1.03], np.float32), 0, 255).astype(np.float32); far, near = grade(far), grade(near)
     # land height above the runway, with the runway's own slope taken out
     z = cz + ((np.arange(1024) + .5) / 1024 * 2 - 1) * R; prof = np.interp(np.clip(z, -L, 0), np.linspace(-L, 0, 21), np.poly1d(np.polyfit(np.linspace(-L, 0, 21), rw, 1))(np.linspace(-L, 0, 21))); w1 = cv2.resize(soft, (1024, 1024), interpolation=cv2.INTER_AREA); D = np.where((w1 > .5) & (D < 0), 0, D); D = D - prof[:, None].astype(np.float32)
     if n in ('tromso', 'hokkaido'):              # these photos are from summer, and the game's Arctic is in winter
-        def snow(im, alt, water): l = G(lum(im), 1.2); a = np.clip(.12 + .8 * ss(62, 118, l) + .75 * ss(150, 520, alt), 0, .94) * (1 - water); white = np.array([246, 238, 230], np.float32) * (.74 + .26 * np.clip(l / 130, 0, 1))[..., None]; return im * (1 - a[..., None]) * np.array([1.02, .93, .92], np.float32) + white * a[..., None]
+        def snow(im, alt, water): l = G(lum(im), 1.2); a = np.clip(.12 + .8 * ss(62, 118, l) + .75 * ss(150, 520, alt), 0, .94) * (1 - water); white = np.array([206, 196, 188], np.float32) * (.70 + .30 * np.clip(l / 150, 0, 1))[..., None]; return im * (1 - a[..., None]) * np.array([1.02, .93, .92], np.float32) + white * a[..., None]
         alt = cv2.resize(D, (W, H)); far = snow(far, alt, big); near = snow(near, cv2.remap(alt, X, Y, cv2.INTER_LINEAR), nw)
     N = 192; xx, zz = np.meshgrid(((np.arange(N) + .5) / N * 2 - 1) * R, cz + ((np.arange(N) + .5) / N * 2 - 1) * R); E = cv2.resize(D, (N, N), interpolation=cv2.INTER_AREA)
     dx, dz = np.maximum(0, abs(xx) - 160), np.maximum(0, np.maximum(zz - 160, -L - 160 - zz)); E *= ss(0, 420, np.hypot(dx, dz))                      # the airfield is flat

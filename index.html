@@ -17,10 +17,11 @@
   <div id="ils"><div id="loc"><s></s></div><div id="gs"><s></s></div></div>
   <div id="info"><span id="dist"></span><span id="wind"><svg viewBox="-10 -10 20 20"><path d="M0-8V8M0 8L-4 3M0 8L4 3"/></svg><em></em></span></div>
 </div>
-<div id="warn"></div><div id="toast"></div>
+<div id="credit"></div><div id="warn"></div><div id="toast"></div>
 <div id="controls">
   <div id="stick"><div></div></div>
-  <div id="thr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" tabindex="0"><span id="thrL">Throttle</span><div id="thrF"></div><div id="thrK"></div></div>
+  <div id="thr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" tabindex="0"><span id="thrL"><i id="thrN">Throttle</i><b id="thrR"></b></span><div id="thrS"></div><div id="thrF"></div><div id="thrK"></div></div>
+  <div id="rud" role="group" aria-label="Rudder"><button id="rudL" aria-label="Rudder left"><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8"/></svg></button><span>Rudder</span><button id="rudR" aria-label="Rudder right"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8"/></svg></button></div>
   <button id="at">Auto<br>throttle</button><button id="brk">Brake</button>
   <div id="top"><button id="cam">Cockpit</button><button id="pause">Pause</button></div>
 </div>
@@ -41,7 +42,7 @@
 <div data-p="hangar" hidden><p id="cMsg" role="status">Paint goes on every aircraft you fly. It's looks only and never changes your score.</p><h4>Paint</h4><div class="pick" id="cP"></div><h4>Extras</h4><div class="pick" id="cE"></div></div>
 <div data-p="save" hidden><p id="cV" role="status"></p><h4>Your code</h4><p>Use it to carry your career to another phone or computer. Anyone with this code can load your save, so keep it to yourself.</p><p id="cC"></p><button id="cCp">Copy code</button><h4>Load a career</h4><form id="cF"><input id="cI" aria-label="Career code" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocapitalize="characters" autocomplete="off"><button class="pri">Load</button></form><p>Loading replaces what's on this device.</p></div>
 <div class="row foot"><button data-close>Close</button></div></div></div>
-<div id="set" class="sheet full"><div><h3>Settings</h3><div id="sL"></div><h4>Keyboard</h4><p id="keyT"></p><p class="keys"><kbd>Space</kbd> brake &nbsp; <kbd>T</kbd> autothrottle &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause</p><p>You can also drag with the mouse, or plug in a gamepad.</p><p>Cape Spaceport uses real aerial photos from the U.S. Geological Survey and USDA, which are in the public domain.</p><div class="row foot"><button data-close>Done</button></div></div></div>
+<div id="set" class="sheet full"><div><h3>Settings</h3><div id="sL"></div><h4>Keyboard</h4><p id="keyT"></p><p class="keys"><kbd>Space</kbd> brake &nbsp; <kbd>T</kbd> autothrottle &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause</p><p>You can also drag with the mouse, or plug in a gamepad.</p><p id="cred">Aerial photos: U.S. Geological Survey and USDA (Cape, Orlando, Las Vegas, Denver); <a href="https://www.basemap.at">basemap.at</a> (Innsbruck); <a href="https://www.linz.govt.nz">Toitū Te Whenua LINZ</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (Queenstown); <a href="https://www.ign.fr">IGN</a>, Licence Ouverte 2.0 (Maho Beach). Everywhere else: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0. Buildings: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Water: EC JRC/Google. Heights: Mapzen terrain tiles, from USGS, Copernicus, LINZ, Kartverket and others. Runways: OurAirports. All pictures and heights were edited for the game.</p><div class="row foot"><button data-close>Done</button></div></div></div>
 <div id="rep"><span>Replay</span><button id="repX">End replay</button></div>
 <div id="welcome" class="sheet"><div><h3>Welcome aboard</h3><p>Every day brings one plane and one runway, the same for everyone. Land it well, get paid, climb from student to chief pilot.</p><div class="col"><button id="wY" class="pri">Teach me to land</button><button id="wN">I've flown before</button></div></div></div>
 <div id="teach" class="sheet"><div><h3 id="tT"></h3><p id="tN"></p><div class="col"><button id="tGo" class="pri">Got it</button></div></div></div>

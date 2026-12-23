@@ -117,7 +117,7 @@ export class Flight {
     const sink = -(this.vel[1]) , onR = Math.abs(this.pos[0]) < this.site.W / 2 + (car ? 6 : 1) && mz < (car ? 4 : 2) && mz > -this.site.L;
     if (!this.onGround) {
       const rd = Math.abs(this.roll) / D, pd = this.pitch / D;
-      if (!car && g < -1.5) return this.crash('Into the water');
+      if (!car && g < -1.5) return this.crash(this.terrain.wet && !this.terrain.wet(this.pos[0], mz) ? 'Hit terrain' : 'Into the water');
       if (!car && Math.abs(g) > 2) return this.crash('Hit terrain');
       const ez = this.rookie ? 1 : 0; if (sink > f.crash * (1 + ez * .7)) return this.crash(`Hit at ${Math.round(sink * 196.85)} ft/min`);
       if (pd < -2.2 - ez * 2.5) return this.crash('Nose gear first'); if (rd > (f.span > 40 ? 11 : 15) + ez * 6) return this.crash('Wingtip strike');

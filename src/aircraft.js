@@ -1,6 +1,6 @@
 // Every aircraft is built here from lofted sections and painted textures: no downloaded models,
 // so nothing in the game needs a third-party licence.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { AB } from './quadrant.js';
 import { FLEET } from './data.js';
 const D = Math.PI / 180, V3 = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -200,7 +200,21 @@ export function buildAircraft(id, detail = 1) {
   // navigation, strobe and landing lights
   const gt = glowTex(), sp = (c, p, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: gt, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); m.position.set(...p); m.scale.setScalar(s); b.body.add(m); return m; }; const k = clamp(b.f.span / 30, .35, 1.6);
   b.nav = [sp(0xff2418, [-b.tip[0], b.tip[1], b.tip[2]], 1.5 * k), sp(0x18ff50, [b.tip[0], b.tip[1], b.tip[2]], 1.5 * k), sp(0xffffff, [0, .4, b.tailZ], 1.2 * k)]; b.strobe = [sp(0xffffff, [-b.tip[0], b.tip[1], b.tip[2] + .3], 4 * k), sp(0xffffff, [b.tip[0], b.tip[1], b.tip[2] + .3], 4 * k)]; b.beacon = sp(0xff2010, [0, -b.f.gearH * .45, 0], 3 * k); b.land = [sp(0xfff2dc, [-b.f.span * .06, -b.f.gearH * .4, -b.f.nose * .35], 3.2 * k), sp(0xfff2dc, [b.f.span * .06, -b.f.gearH * .4, -b.f.nose * .35], 3.2 * k)];
+  if (AB[b.f.id]) b.burn = b.nozzles.map(p => flame(b, p, { fighter: .44, carrierjet: .38, sst: .8 }[b.f.id]));
   return b;
+}
+// Afterburner: a hot nozzle, a flickering plume you can see through, and the bright shock diamonds inside it.
+function flame(b, [x, y, z], r) {
+  const g = new THREE.Group(), U = { k: { value: 0 }, t: { value: 0 }, s: { value: x * 7.1 + 3 } }; g.position.set(x, y, z - r * .25); b.body.add(g);
+  const plume = (R, L, core) => { const pts = []; for (let i = 0; i <= 14; i++) { const v = i / 14; pts.push(new THREE.Vector2(R * (core ? .8 * (1 - v) ** .7 : (.92 + .22 * Math.sin(Math.min(1, v * 2.2) * 1.57)) * (1 - v ** 2.6)) + .002, v * L)); }
+    const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 28).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: `uniform float t,k,s;varying float v,f,l;varying vec3 p;void main(){v=position.z/${L.toFixed(2)};p=position;vec3 q=position;q.xy*=1.+.05*sin(t*61.+s+v*9.)*v;q.z*=(.35+.65*k)*(1.+.05*sin(t*47.+s)+.03*sin(t*83.));vec4 mv=modelViewMatrix*vec4(q,1.);vec3 n=normalize(normalMatrix*normal);vec3 V=normalize(mv.xyz),X=normalize(normalMatrix*vec3(0.,0.,1.));float sa=max(length(cross(V,X)),.12);f=abs(dot(n,V))/sa;l=min(1./sa,2.2);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform float t,k,s;varying float v,f,l;varying vec3 p;float h(float x){return fract(sin(x*91.7)*4375.5);}float ns(float x){float i=floor(x),u=fract(x);return mix(h(i),h(i+1.),u*u*(3.-2.*u));}void main(){float a=atan(p.y,p.x);float n=ns(v*9.-t*34.+s)*.5+ns(a*3.+v*4.-t*21.)*.5;float V=clamp(v,0.,1.),e=pow(clamp(f,0.,1.),${core ? '1.1' : '1.4'})*l;${core
+        ? 'vec3 c=mix(vec3(1.25,1.35,2.1),vec3(2.1,1.1,.5),smoothstep(.0,.7,v));float al=e*(1.-V)*(.75+.4*n)*(.72+.28*cos(V*38.));'
+        : 'vec3 c=mix(vec3(.55,.45,1.5),vec3(1.9,.62,.16),smoothstep(.02,.4,v));c=mix(c,vec3(1.1,.2,.05),smoothstep(.55,1.,v));float al=e*pow(1.-V,1.1)*(.3+.6*n);'}gl_FragColor=vec4(c*al*k*${core ? '1.5' : '1.2'},1.);}` })); m.castShadow = false; m.userData.nocast = 1; m.frustumCulled = false; g.add(m); return m; };
+  const out = plume(r * 1.05, r * 17, 0), core = plume(r * .8, r * 11, 1), gt = glowTex(), sp = (sz, c, d) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: gt, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); m.position.z = d; m.scale.setScalar(sz); g.add(m); return m; };
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(r * .86, 28), new THREE.MeshBasicMaterial({ color: 0xff6a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); disc.position.z = -r * .3; disc.userData.nocast = 1; g.add(disc);
+  const dia = [0, 1, 2, 3, 4].map(i => sp(r * (2.1 - i * .24), new THREE.Color(1.5, 1.25, 1.5), r * (1.25 + i * 1.45))), halo = sp(r * 7, 0xff7a30, r * .6), light = x >= 0 && Math.abs(x) < r * 3 || Math.abs(x) < .01 ? new THREE.PointLight(0xff8a3c, 0, 60, 1.6) : null; if (light) { light.position.set(-x, -.4, r * 5); g.add(light); }
+  return (u, t, night) => { const a = AB[b.f.id], k = clamp((u - a) / (1 - a) * 1.25 + .0, 0, 1), on = k > .01, w = on ? .45 + .55 * k : 0, fl = .92 + .08 * Math.sin(t * 71 + x) * Math.sin(t * 43); U.k.value = Math.max(w, .0); U.t.value = t; out.visible = core.visible = on; dia.forEach((d, i) => { d.visible = on; d.material.opacity = w * fl * (.85 - i * .15); d.position.z = r * (1.3 + i * 1.9 * (.6 + .4 * k)); }); disc.material.opacity = Math.min(1, .1 + u * .45 + w); halo.material.opacity = (on ? .3 * w * fl : u * .05) * (night ? 1.3 : .75); if (light) light.intensity = w * fl * (night ? 260 : 90); };
 }
 let gT; export function glowTex() { if (gT) return gT; const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), g = k.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,255,255,.75)'); g.addColorStop(.35, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = g; k.fillRect(0, 0, 128, 128); return gT = new THREE.CanvasTexture(c); }
 const Q = new THREE.Quaternion();
@@ -209,6 +223,7 @@ export function animateAircraft(b, s, dt, t, night) {   // s: { x,y,rudder,spool
   for (const w of b.wheels) if (s.ground) w.rotation.x -= dt * s.v / Math.max(.2, w.children[0].geometry.parameters.radiusTop);
   for (const m of b.spoilers) m.quaternion.setFromAxisAngle(m.userData.ax, m.userData.ang * s.spoil); for (const m of b.ail) m.quaternion.setFromAxisAngle(m.userData.ax, -m.userData.ang * s.x * m.userData.sd * 1); for (const m of b.elev) m.quaternion.setFromAxisAngle(m.userData.ax, -m.userData.ang * s.y); for (const m of b.rud) m.quaternion.setFromAxisAngle(m.userData.ax, s.rudder * .4);
   if (b.chute) { b.chute.visible = s.chute > .01; b.chute.scale.setScalar(Math.max(.05, s.chute)); b.chute.rotation.set(Math.sin(t * 3) * .03, Math.sin(t * 2.3) * .04, t * .2); }
+  if (b.burn) for (const f of b.burn) f(s.spool, t, night);
   b.body.position.y = -(s.comp || 0) * Math.min(.35, b.f.gearH * .06);
   const st = t % 1.2 < .05 || (t % 1.2 > .12 && t % 1.2 < .16); for (const l of b.strobe) { l.visible = st; l.material.opacity = night ? 1 : .4; l.scale.setScalar((night ? 4 : 1) * clamp(b.f.span / 30, .35, 1.6)); } b.beacon.visible = t % 1 < .12; for (const l of b.nav) l.material.opacity = night ? 1 : .18; for (const l of b.land) l.material.opacity = night ? .95 : .4;
 }
