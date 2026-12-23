@@ -102,15 +102,15 @@ export function stopLine(f, S, W) {
 // A 14-day rota deals every aircraft once, so nothing repeats back to back.
 // The carrier jet always meets the ship and the orbiter always gets a long runway.
 // The first two weeks are hand-picked so launch opens strong.
-const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['orbiter', 'spaceport', 'scattered', 'dawn'], ['carrierjet', 'carrier', 'scattered', 'sunset'], ['narrow', 'london', 'rain', 'dawn'],
+const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['orbiter', 'spaceport', 'scattered', 'dawn'], ['orbiter', 'spaceport', 'clear', 'golden'], ['carrierjet', 'carrier', 'scattered', 'sunset'], ['narrow', 'london', 'rain', 'dawn'],
   ['trainer', 'queenstown', 'clear', 'afternoon'], ['commuter', 'innsbruck', 'windy', 'day'], ['super', 'vegas', 'clear', 'night'], ['fighter', 'keflavik', 'overcast', 'afternoon'], ['bizjet', 'tromso', 'snow', 'sunset'],
   ['wide', 'orlando', 'storm', 'afternoon'], ['airlifter', 'desert', 'windy', 'golden'], ['sst', 'london', 'fog', 'day'], ['attack', 'denver', 'clear', 'sunset'], ['wing', 'spaceport', 'scattered', 'night']];
 export function daily(n) {
   if (n <= LAUNCH.length) return makeScenario(...LAUNCH[n - 1], 5000 + n * 31, n, levelFor(n, LAUNCH[n - 1][0]));
-  const block = Math.floor((n - 1) / 14), idx = (n - 1) % 14;
+  const m = n - 1, block = Math.floor((m - 1) / 14), idx = (m - 1) % 14;   // one day behind, since the shuttle got a second day at launch
   const order = shuffle(Object.keys(FLEET).filter(k => k !== 'classic'), rng(9176 + block * 77));
   const sites = shuffle(Object.keys(SITES).filter(k => k !== 'carrier'), rng(4401 + block * 131));
-  const id = order[idx] === 'trainer' && block % 2 ? 'classic' : order[idx], r = rng(70001 + n * 7919), f = FLEET[id];
+  const id = order[idx] === 'trainer' && block % 2 ? 'classic' : order[idx], r = rng(70001 + m * 7919), f = FLEET[id];
   let site;
   if (id === 'carrierjet') site = 'carrier';
   else if (id === 'orbiter') site = r() < .65 ? 'spaceport' : 'desert';
