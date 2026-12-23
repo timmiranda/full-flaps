@@ -65,7 +65,7 @@ wet = np.maximum(wet, ((cv2.resize(h, (2048, 2048)) < -.7) * 255).astype(np.uint
 # real buildings, control towers and aircraft stands
 c = np.array([A + x * r - z * f for x in (-4200, 4200) for z in (4600, -L - 4200)]); lo = LL.transform(c[:, 0], c[:, 1]); bb = f'{min(lo[1])},{min(lo[0])},{max(lo[1])},{max(lo[0])}'
 Q = f'[out:json][timeout:170];(way["building"]({bb});way["aeroway"="parking_position"]({bb});nwr["aeroway"="control_tower"]({bb});nwr["man_made"="tower"]["tower:type"="aircraft_control"]({bb});nwr["building"="control_tower"]({bb}););out tags geom;'; J = None
-for k in range(8):
+for k in range(14):
     try:
         q = requests.post(['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'][k % 3], data={'data': Q}, headers=UA, timeout=200); print('buildings', q.status_code, len(q.content), flush=True)
         if q.ok: J = q.json()['elements']; break
