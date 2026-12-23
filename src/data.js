@@ -95,8 +95,8 @@ export function stopLine(f, S, W) {
 // A 14-day rota deals every aircraft once, so nothing repeats back to back.
 // The carrier jet always meets the ship and the orbiter always gets a long runway.
 // The first two weeks are hand-picked so launch opens strong.
-const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['trainer', 'queenstown', 'clear', 'afternoon'], ['carrierjet', 'carrier', 'scattered', 'sunset'], ['narrow', 'london', 'rain', 'dawn'],
-  ['orbiter', 'spaceport', 'clear', 'dawn'], ['commuter', 'innsbruck', 'windy', 'day'], ['super', 'vegas', 'clear', 'night'], ['fighter', 'keflavik', 'overcast', 'afternoon'], ['bizjet', 'tromso', 'snow', 'sunset'],
+const LAUNCH = [['jumbo', 'maarten', 'scattered', 'golden'], ['orbiter', 'spaceport', 'scattered', 'dawn'], ['carrierjet', 'carrier', 'scattered', 'sunset'], ['narrow', 'london', 'rain', 'dawn'],
+  ['trainer', 'queenstown', 'clear', 'afternoon'], ['commuter', 'innsbruck', 'windy', 'day'], ['super', 'vegas', 'clear', 'night'], ['fighter', 'keflavik', 'overcast', 'afternoon'], ['bizjet', 'tromso', 'snow', 'sunset'],
   ['wide', 'orlando', 'storm', 'afternoon'], ['airlifter', 'desert', 'windy', 'golden'], ['sst', 'london', 'fog', 'day'], ['attack', 'denver', 'clear', 'sunset'], ['wing', 'spaceport', 'scattered', 'night']];
 export function daily(n) {
   if (n <= LAUNCH.length) return makeScenario(...LAUNCH[n - 1], 5000 + n * 31, n, levelFor(n, LAUNCH[n - 1][0]));

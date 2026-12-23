@@ -1,12 +1,12 @@
 name: Make a showcase film
 on:
-  workflow_dispatch: { inputs: { film: { description: shuttle or supersonic, default: shuttle } } }
+  workflow_dispatch: { inputs: { film: { description: 'shuttle, supersonic or replay', default: shuttle } } }
 permissions: { contents: write }
 jobs:
   film:
     runs-on: ubuntu-latest
     timeout-minutes: 170
-    env: { FILM: '${{ inputs.film }}', SCALE: '0.6667', FPS: '24' }
+    env: { FILM: '${{ inputs.film }}', SCALE: '0.6667', FPS: '24', CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,6 +15,7 @@ jobs:
         with: { python-version: '3.13' }
       - uses: actions/cache@v4
         with: { path: studio/voice, key: kokoro-v1.0-fp16 }
+      - run: node studio/deploy.mjs prepare
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q kokoro-onnx==0.6.1 soundfile scipy
