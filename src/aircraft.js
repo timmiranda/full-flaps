@@ -228,6 +228,6 @@ export function animateAircraft(b, s, dt, t, night) {   // s: { x,y,rudder,spool
   if (b.chute) { b.chute.visible = s.chute > .01; b.chute.scale.setScalar(Math.max(.05, s.chute)); b.chute.rotation.set(Math.sin(t * 3) * .03, Math.sin(t * 2.3) * .04, t * .2); }
   if (b.sleeves) for (const [m, l] of b.sleeves) m.position.z = l * ease(s.rev || 0); if (b.buckets) for (const [p, q] of b.buckets) p.rotation.x = -q * .85 * ease(s.rev || 0); if (b.split) for (const [h, q] of b.split) h.quaternion.setFromAxisAngle(HINGE, q * (-.27 + .72 * (s.sbrk ?? 0)));   // the shuttle's rudder splits open as its speed brake
   if (b.burn) for (const f of b.burn) f(s.spool, t, night);
-  b.body.position.y = -(s.comp || 0) * Math.min(.35, b.f.gearH * .06);
+  { const c = (s.comp || 0) * Math.min(.35, b.f.gearH * .06); b.body.position.y = -c; for (const l of b.legsUp ||= b.body.children.filter(o => o.userData.leg)) l.position.y = c; }   // the body settles on its struts while the wheels stay on the ground
   const st = t % 1.2 < .05 || (t % 1.2 > .12 && t % 1.2 < .16); for (const l of b.strobe) { l.visible = st; l.material.opacity = night ? 1 : .4; l.scale.setScalar((night ? 4 : 1) * clamp(b.f.span / 30, .35, 1.6)); } b.beacon.visible = t % 1 < .12; for (const l of b.nav) l.material.opacity = night ? 1 : .18; for (const l of b.land) l.material.opacity = night ? .95 : .4;
 }
