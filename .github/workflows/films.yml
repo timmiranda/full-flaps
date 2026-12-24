@@ -1,0 +1,14 @@
+name: Keep the newest daily films
+on: { workflow_dispatch: }
+permissions: { contents: write }
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          S=https://fullflaps.app/films; mkdir keep; curl -fsS $S/latest.json -o keep/latest.json; cat keep/latest.json
+          for f in $(grep -oE '[a-z]+-[0-9]+\.mp4' keep/latest.json | sort -u); do curl -fsS $S/$f -o keep/$f; done; ls -la keep
+          git config user.name builder; git config user.email builder@users.noreply.github.com
+          git checkout --orphan films && git rm -rfq --cached . && git add -f keep && git commit -qm "Newest daily films" && git push -f origin films
