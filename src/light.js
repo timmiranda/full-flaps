@@ -1,0 +1,24 @@
+// Light tricks shared by the world and the aircraft: edges that catch the sky, cloth and leaves the sun shines through,
+// panel lines pressed into the skin, and a runway that mirrors the world when it's wet. Looks only; nothing here touches how anything flies.
+import * as THREE from 'three';
+const wrap = (m, tag, fn) => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.onBeforeCompile = (sh, r) => { old?.call(m, sh, r); fn(sh); }; m.customProgramCacheKey = () => key + tag; m.needsUpdate = true; return m; };
+const LFE = '#include <lights_fragment_end>', SUN0 = '#if NUM_DIR_LIGHTS>0\n', END = '\n#endif';
+// Edges seen side-on pick up the sky, and glow when the sun is behind them. Painted skins also get grooves along every panel line.
+export function edge(m) { if (m.userData.edge || !m.isMeshStandardMaterial) return m; m.userData.edge = 1; const skin = m.map && m.roughnessMap; return wrap(m, skin ? 'edgeS' : 'edge', (sh) => {
+  if (skin) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 fw=fwidth(vMapUv*1024.);float cl=1.-smoothstep(.8,2.6,max(fw.x,fw.y));if(cl>.01){vec3 W=vec3(.3,.6,.1);float hi=dot(texture2D(map,vMapUv).rgb,W),lo=dot(texture2D(map,vMapUv,3.).rgb,W);float h=clamp((hi-lo)/max(lo,.05),-.7,.12)*.016*cl;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-g);}}`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.86+.42*texture2D(map,vMapUv*vec2(3.1,2.3),2.).g),.06,1.);');
+  sh.fragmentShader = sh.fragmentShader.replace(LFE, `${LFE}\n${SUN0}{vec3 Vd=normalize(vViewPosition),Ls=directionalLights[0].direction;float nv=clamp(abs(dot(normal,Vd)),0.,1.);float up=.5+.5*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);float bk=pow(clamp(dot(-Vd,Ls)*.5+.5,0.,1.),3.);reflectedLight.directSpecular+=pow(1.-nv,3.6)*(irradiance*RECIPROCAL_PI*.42*up+directionalLights[0].color*.055*bk);}${END}`); }); }
+// Thin things with the sun behind them light up from within: leaves, the windsock, the brake chute.
+export function thin(m, k = .5, tint = [1.15, 1.08, .55]) { if (m.userData.thin) return m; m.userData.thin = 1; return wrap(m, 'thin' + k, (sh) => { sh.fragmentShader = sh.fragmentShader.replace(LFE, `${LFE}\n${SUN0}{vec3 Vd=normalize(vViewPosition),Ls=directionalLights[0].direction;float t=pow(clamp(dot(-Vd,normalize(Ls+normal*.3)),0.,1.),3.),w=clamp(-dot(normal,Ls)*.7+.3,0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(${tint.map(v => v.toFixed(2)).join()})*directionalLights[0].color*RECIPROCAL_PI*(w*.45+t*1.6)*${k.toFixed(2)};}${END}`); }); }
+export const skinEdges = (g) => g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) edge(m); });
+
+// The world drawn once more from under the runway, at half size. Only when it's wet, only near the ground, only on strong graphics.
+export class Mirror {
+  constructor() { this.cam = new THREE.PerspectiveCamera(); this.on = { value: 0 }; this.tex = { value: null }; this.mat = { value: new THREE.Matrix4() }; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.tex.value = this.rt.texture; this.d = new THREE.Vector3(); }
+  size(w, h) { this.rt.setSize(Math.max(4, w >> 1), Math.max(4, h >> 1)); }
+  draw(R, W, cam, hide = []) { if (this.dead) { this.on.value = 0; return; } const k = this.on.value = Math.max(0, Math.min(1, (190 - cam.position.y) / 90)); if (!k) return;
+    const c = this.cam, p = cam.position, d = this.d; cam.updateMatrixWorld(); cam.getWorldDirection(d); c.up.set(0, -1, 0); { const u = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion); c.up.set(u.x, -u.y, u.z).negate(); c.up.negate(); } c.position.set(p.x, -p.y, p.z); c.lookAt(p.x + d.x, -p.y - d.y, p.z + d.z); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse); c.near = cam.near; c.far = cam.far; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    this.mat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    const H = [...W.wetHide, ...hide].filter(o => o && o.visible), au = R.shadowMap.autoUpdate, dp = W.dome.position.clone(); H.forEach(o => { o.visible = false; }); W.dome.position.copy(c.position); R.shadowMap.autoUpdate = false; this.on.value = 0; const rt = R.getRenderTarget(); R.setRenderTarget(this.rt); R.clear(); R.render(W.scene, c); R.setRenderTarget(rt); this.on.value = k; R.shadowMap.autoUpdate = au; W.dome.position.copy(dp); H.forEach(o => { o.visible = true; }); }
+  dispose() { this.rt.dispose(); }
+}
