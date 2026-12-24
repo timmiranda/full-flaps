@@ -2,7 +2,7 @@ name: Put the game online
 on:
   push: { branches: [main] }   # every change to the game goes live by itself
   workflow_dispatch:
-concurrency: daily
+concurrency: publish   # its own lock, so a fix never waits for the nightly films
 jobs:
   publish:
     runs-on: ubuntu-latest
