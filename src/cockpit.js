@@ -89,14 +89,19 @@ const MCP = {
   sst: (a, f) => { a.box(0, 0, 640, 58, '#4e5754', 4, '#ffffff22'); a.row(8, -260, 12, 74, (x, v, i) => a.btn(x, v, 58, 18, ['AT 1', 'AT 2', 'IAS HOLD', 'MACH', 'AP 1', 'AP 2', 'LAND', 'ALT ACQ'][i], [2, 6].includes(i) ? '#ffd98a' : 0)).lcd(-180, 34, 70, 18, f.vref, '#ffb040', 13).lcd(0, 34, 70, 18, '148', '#ffb040', 13).lcd(180, 34, 70, 18, '03000', '#ffb040', 13); },
 };
 
+// The cockpit's little lamp is worked out inside the cockpit's own materials. A real light would change the light count when the cockpit
+// appears, and every material in the world would have to be rebuilt in the middle of the flight.
+const lampU = { p: { value: new THREE.Vector3() }, c: { value: new THREE.Color() } };
+const lampOn = (m) => { m.onBeforeCompile = (s) => { s.uniforms.lampP = lampU.p; s.uniforms.lampC = lampU.c; s.fragmentShader = 'uniform vec3 lampP,lampC;\n' + s.fragmentShader.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+  { vec3 lv = lampP + vViewPosition; float ld = max(length(lv), .05), lw = clamp(1. - pow(ld / 2.6, 4.), 0., 1.); totalEmissiveRadiance += diffuseColor.rgb * lampC * (max(dot(normal, lv / ld), 0.) * pow(ld, -1.5) * lw * lw * .31831); }`); }; return m; };
 export class Cockpit {
   constructor(f, sc, site, q, night) {
     const C = DECK[f.id] || DECK.narrow, lo = q.id === 'low', g = this.g = new THREE.Group(), cx = C.cx / 1000; this.f = f; this.C = C; this.acc = 1; this.n = 0; this.live = []; this.tilt = clamp(f.aoa - 3.5, 1.5, 8); this.ctx = { f, sc, site, tilt: this.tilt };
-    const mat = (c, r = .85, m = .1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), box = (w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0, to = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); to.add(o); return o; }, cyl = (a, b, h, m, x, y, z, to = g, s = 18) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, s), m); o.position.set(x, y, z); to.add(o); return o; };
+    const mat = (c, r = .85, m = .1) => lampOn(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m })), box = (w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0, to = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); to.add(o); return o; }, cyl = (a, b, h, m, x, y, z, to = g, s = 18) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, s), m); o.position.set(x, y, z); to.add(o); return o; };
     const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return { k: c.getContext('2d'), t }; };
     const dk = mat(0x121416, .95), lip = mat(C.lip, .9, 0), fr = mat({ light: 0xd6d6d0, orb: 0x8b918f, nose: 0x6d7673, big: 0x4a5052, bubble: 0x25292b, bow: 0x2b2f32, flat: 0x454c4f }[C.win] || new THREE.Color(C.col).multiplyScalar(1.05), .8), side = mat(new THREE.Color(C.col).multiplyScalar(.8), .9);
     // a painted board: draw(a) works in millimetres, x from x0 to x1 and v downward
-    const board = (x0, x1, h, col, draw, to, y, z, rx = 0) => { const w = x1 - x0, px = lo ? .8 : 1.35, s = canvas(w * px, h * px), k = s.k; k.scale(px, px); k.translate(-x0, 0); k.fillStyle = col; k.fillRect(x0, 0, w, h); const a = new Art(k, night); draw(a); a.worn(x0, x1, h); const o = new THREE.Mesh(new THREE.PlaneGeometry(w / 1000, h / 1000), new THREE.MeshStandardMaterial({ map: s.t, roughness: .82, metalness: .08, emissive: 0xffffff, emissiveMap: s.t, emissiveIntensity: night ? .13 : .42 })); o.position.set((x0 + x1) / 2000, y - h / 2000 * Math.cos(rx), z + h / 2000 * Math.sin(-rx)); o.rotation.x = rx; to.add(o); return o; };
+    const board = (x0, x1, h, col, draw, to, y, z, rx = 0) => { const w = x1 - x0, px = lo ? .8 : 1.35, s = canvas(w * px, h * px), k = s.k; k.scale(px, px); k.translate(-x0, 0); k.fillStyle = col; k.fillRect(x0, 0, w, h); const a = new Art(k, night); draw(a); a.worn(x0, x1, h); const o = new THREE.Mesh(new THREE.PlaneGeometry(w / 1000, h / 1000), lampOn(new THREE.MeshStandardMaterial({ map: s.t, roughness: .82, metalness: .08, emissive: 0xffffff, emissiveMap: s.t, emissiveIntensity: night ? .13 : .42 }))); o.position.set((x0 + x1) / 2000, y - h / 2000 * Math.cos(rx), z + h / 2000 * Math.sin(-rx)); o.rotation.x = rx; to.add(o); return o; };
     const top = C.hud ? -.2 : -.19, tz = -.9, rx = -.14, P = new THREE.Group(); P.position.set(0, top, tz); P.rotation.x = rx; g.add(P);
     board(C.x0, C.x1, C.h, C.col, a => { for (const s of C.S || []) for (const x of [s[1], ...s.slice(9)]) a.bez(s[8], x, s[2], s[3], s[4]); C.art(a); }, P, 0, 0);
     // screens
@@ -128,11 +133,18 @@ export class Cockpit {
     // throttle levers
     const sty = { commuter: 0x1c1e20, airlifter: 0x1c1e20, wing: 0x1c1e20, narrow: 0x8f979c, super: 0x8f979c, bizjet: 0x2a2c2f }[f.id] || 0xe6e8e9; this.levers = []; const lever = (x, y, z, w, c, rv) => { const l = new THREE.Group(); box(.011, .15, .018, dk, 0, .075, 0, 0, 0, 0, l); box(w, .034, .034, mat(c, .5), 0, .158, 0, 0, 0, 0, l); if (rv) { const r = new THREE.Group(); r.position.set(0, .12, -.012); box(w * .8, .014, .02, mat(0x3a3e42, .5), 0, .03, -.024, 0, 0, 0, r); box(.008, .04, .01, dk, 0, .012, -.02, 0, 0, 0, r); l.add(r); l.userData.rv = r; } l.position.set(x, y, z); g.add(l); this.levers.push(l); };
     if (C.ctl === 'cessna') { } else if (!C.cx) { for (let i = 0; i < (f.id === 'fighter' ? 1 : 2); i++) lever(-.4 + i * .05, -.5, -.5, .045, 0x24282a); } else if (C.ctl === 'orb') lever(-.4, -.6, -.55, .05, 0x24282a); else { const n = { commuter: 2, bizjet: 2, narrow: 2, wide: 2 }[f.id] || 4, dx = n > 2 ? .046 : .09; box(.34, .1, .75, side, cx, top - C.h / 1000 - .03, -.45, .12); for (let i = 0; i < n; i++) lever(cx + (i - (n - 1) / 2) * dx, top - C.h / 1000 + .01, -.6, n > 2 ? .038 : .05, sty, f.rev && !['narrow', 'commuter'].includes(f.id) && !(f.id === 'super' && (i === 0 || i === 3))); }
-    const l = new THREE.PointLight(0xffe0b8, night ? .14 : .06, 2.6, 1.5); l.position.set(cx * .4, .3, -.3); g.add(l); g.visible = false; g.rotation.x = -this.tilt * D;
+    this.lamp = new THREE.Object3D(); this.lamp.position.set(cx * .4, .3, -.3); g.add(this.lamp); this.lampC = new THREE.Color(0xffe0b8).multiplyScalar(night ? .14 : .06); this.due = []; this.stale = true; g.visible = false; g.rotation.x = -this.tilt * D;
   }
   update(d, dt) {
     const lv = d.lever; for (const l of this.levers) { l.rotation.x = this.f.glider ? .5 - lv * 1.0 : .5 - Math.max(0, lv) * 1.05 + Math.max(0, -lv) * (l.userData.rv ? 0 : .35); if (l.userData.rv) l.userData.rv.rotation.x = -Math.max(0, -lv) * 1.5; }
     if (this.wheels) for (const y of this.wheels) { y.rotation.z = -d.sx * .9; y.position.z = -.62 + d.sy * .05; } else this.stick.rotation.set(d.sy * .28, 0, -d.sx * .28);
-    this.acc += dt; if (this.acc < 1 / 25) return; this.acc = 0; const n = this.n++; for (const s of this.live) if (n === 0 || (n + s.i) % s.ev === 0) { s.fn(s.k, s.W, s.H, d, this.ctx); s.t.needsUpdate = true; }
+    if (this.stale || dt > .1) { this.stale = false; this.due.length = 0; for (const s of this.live) this.draw(s, d); return; }
+    // screens take turns, so no single frame has to draw and send them all
+    this.acc += dt; if (this.acc >= 1 / 25) { this.acc = 0; const n = this.n++; for (const s of this.live) if ((n + s.i) % s.ev === 0 && !this.due.includes(s)) this.due.push(s); }
+    for (let i = dt > 1 / 45 ? 2 : 1; i-- && this.due.length;) this.draw(this.due.shift(), d);
   }
+  draw(s, d) { s.fn(s.k, s.W, s.H, d, this.ctx); s.t.needsUpdate = true; }
+  // while the camera is on its way in: bring one screen up to date each frame and send it to the graphics chip early
+  ready(d, R) { const s = this.live[this.wake = ((this.wake ?? -1) + 1) % this.live.length]; if (!s) return; this.draw(s, d); R.initTexture(s.t); this.stale = false; }
+  light(cam) { cam.updateMatrixWorld(); this.lamp.getWorldPosition(lampU.p.value).applyMatrix4(cam.matrixWorldInverse); lampU.c.value.copy(this.lampC); }
 }
