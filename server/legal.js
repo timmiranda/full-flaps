@@ -1,0 +1,20 @@
+// Privacy and terms, in plain words. Shown once a support email is set.
+const page = (title, body) => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Full Flaps</title><style>body{margin:0 auto;max-width:42rem;padding:32px 22px 64px;background:#0d1417;color:#e9eef0;font:17px/1.6 system-ui,sans-serif}h1{font-size:32px;line-height:1.15}h2{font-size:20px;margin:30px 0 6px}a{color:#19f0d0}p,ul{margin:8px 0}</style><a href="/">Full Flaps</a><h1>${title}</h1><p>Last updated December 24, 2026</p>${body}</html>`;
+export const legal = (p, c) => { const mail = `<a href="mailto:${c}">${c}</a>`;
+  if (p === '/privacy') return page('Privacy', `<p>Full Flaps is made and run by Tim Miranda. You can play without an account, and this is everything the game keeps.</p>
+<h2>What is stored</h2><ul><li><b>A random player number</b>, made on your device, so your flights belong together.</li><li><b>Your pilot name, scores and tries</b> on the leaderboard. Pick a nickname, not your real name.</li><li><b>A recording of your control inputs</b> for each ranked flight. It's used to check scores and to make the daily videos, and is deleted after about 14 days.</li><li><b>Your career save</b>, if you use an online save code. It's deleted after about 400 days without use.</li><li><b>Your Captain's Pass</b>, if you buy one: the pass code, the order number and the devices it's used on.</li></ul>
+<h2>Videos</h2><p>Flights on the daily leaderboard, with their pilot names, can appear in Full Flaps videos on social media.</p>
+<h2>Payments</h2><p>Payments are handled by Stripe on Stripe's own page. Full Flaps never sees your card number. Stripe keeps payment records under <a href="https://stripe.com/privacy">its own privacy policy</a>.</p>
+<h2>Who else is involved</h2><p>Cloudflare hosts the game and its database, and handles technical details such as your IP address to deliver the site and keep it secure. The game has no ads and no advertising trackers, and your information isn't sold.</p>
+<h2>Your device</h2><p>The game keeps your settings, progress and player number in your browser's storage. Clearing the site's data removes them.</p>
+<h2>Children</h2><p>The game doesn't ask for a real name, email or age. If you believe a child has shared personal information as a pilot name, write to us and we'll remove it.</p>
+<h2>See, fix or delete your information</h2><p>Write to ${mail} with your pilot name and the day you flew, or your save or pass code.</p>`);
+  if (p === '/terms') return page('Terms', `<p>Full Flaps is a game made and run by Tim Miranda. By playing, you agree to these terms.</p>
+<h2>It's a game</h2><p>Nothing here is flight training. The aircraft, instruments and airports are simplified, and must not be used for real flying or navigation.</p>
+<h2>Fair play</h2><p>Keep pilot names decent and scores honest. Flights that can't be verified and names that break this rule can be removed. In-game pay is play money with no cash value.</p>
+<h2>Videos</h2><p>Your ranked flights and pilot name can be shown in Full Flaps videos.</p>
+<h2>Captain's Pass</h2><p>The pass is a one-time purchase, not a subscription. It adds looks only and never affects scores. It works on up to six of your own devices with your pass code, for as long as Full Flaps is running. It's for personal use and can't be resold.</p>
+<h2>Refunds</h2><p>If you're not happy with the pass, write to ${mail} within 14 days of buying it for a full refund. The pass stops working once it's refunded.</p>
+<h2>The work</h2><p>The game, its name and its artwork belong to Tim Miranda, apart from the open-source parts and map data credited in the game. You're welcome to stream it and post clips, including on channels that earn money.</p>
+<h2>No guarantees</h2><p>The game is provided as it is, and it can change, break or go offline. As far as the law allows, we aren't responsible for losses from using it. Nothing here limits rights the law gives you.</p>
+<h2>Contact</h2><p>${mail}</p>`); };

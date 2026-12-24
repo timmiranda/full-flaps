@@ -76,3 +76,6 @@ button:disabled{opacity:.4}
 .mis button{padding:0 14px 12px;overflow:hidden}.mis img{width:calc(100% + 28px);max-width:none;margin:0 -14px 8px}
 #lD button{grid-template-columns:34px 84px 1fr auto}#lD img{width:84px;height:47px;object-fit:cover;border-radius:4px}
 @media(max-width:480px){#fP{grid-template-columns:1fr 1fr}}
+
+#cK{border:1px solid #e0b54a88;border-radius:8px;padding:14px 16px;margin:0 0 18px;background:#e0b54a14}#cK h4{margin:0 0 6px;color:#ffd97a}#cK p{margin:6px 0}#cK .pri{width:100%;margin:8px 0}#cK form{display:flex;gap:8px;margin:8px 0}#cK input{flex:1;min-width:0}#cK a{color:inherit;margin-right:12px}#cK [hidden],#cK .note:empty{display:none}
+.lb.cap span:nth-child(2){color:#ffd97a;font-weight:700}.lb.cap.you span:nth-child(2){color:#00251f}

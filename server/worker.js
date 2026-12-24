@@ -1,5 +1,5 @@
 // Leaderboard API. Runs on a Cloudflare Worker with a D1 database, and serves the game itself from ./www.
-import { dayNumber } from '../src/data.js';
+import { dayNumber } from '../src/data.js'; import { shop, isOpen } from './shop.js'; import { legal } from './legal.js';
 const HOWS = ['stopped', 'trap', 'crash', 'overrun', 'waveoff', 'bolter'];
 const H = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const J = (o, s = 200, x = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...H, ...x } });
@@ -21,15 +21,15 @@ async function flight(q, env) {
   return J({ ...(await board(env, day, pid)), improved: up });
 }
 async function board(env, day, pid, n = 50) {
-  const [d, t, me] = await env.DB.batch([env.DB.prepare('SELECT pilots,flights,crashes FROM days WHERE day=?').bind(day), env.DB.prepare('SELECT name,score,title,tries,pid FROM best WHERE day=? AND score>0 ORDER BY score DESC, at LIMIT ?').bind(day, n), env.DB.prepare('SELECT name,score,at FROM best WHERE day=? AND pid=?').bind(day, pid || '')]);
-  const o = { day, pilots: 0, flights: 0, crashes: 0, ...(d.results[0] || {}), top: t.results.map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, title: r.title, tries: r.tries, you: !!pid && r.pid === pid })) }, m = me.results[0];
+  const [d, t, me] = await env.DB.batch([env.DB.prepare('SELECT pilots,flights,crashes FROM days WHERE day=?').bind(day), env.DB.prepare('SELECT name,score,title,tries,pid,EXISTS(SELECT 1 FROM pass_on o JOIN passes s ON s.code=o.code AND s.ok=1 WHERE o.pid=best.pid) pass FROM best WHERE day=? AND score>0 ORDER BY score DESC, at LIMIT ?').bind(day, n), env.DB.prepare('SELECT name,score,at FROM best WHERE day=? AND pid=?').bind(day, pid || '')]);
+  const o = { day, pilots: 0, flights: 0, crashes: 0, ...(d.results[0] || {}), top: t.results.map((r, i) => ({ rank: i + 1, name: r.name, score: r.score, title: r.title, tries: r.tries, ...(r.pass && { pass: 1 }), you: !!pid && r.pid === pid })) }, m = me.results[0];
   if (m) { const k = await env.DB.prepare('SELECT COUNT(*) n FROM best WHERE day=?1 AND (score>?2 OR (score=?2 AND at<?3))').bind(day, m.score, m.at).first(); o.you = { rank: k.n + 1, name: m.name, score: m.score }; } return o;
 }
 export default {
   async fetch(q, env) {
-    const u = new URL(q.url), p = u.pathname; if (!p.startsWith('/api/')) return env.ASSETS.fetch(q); if (q.method === 'OPTIONS') return new Response(null, { headers: H });
+    const u = new URL(q.url), p = u.pathname; if ((p === '/privacy' || p === '/terms') && isOpen(env)) return new Response(legal(p, env.CONTACT), { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public, max-age=300' } }); if (!p.startsWith('/api/')) return env.ASSETS.fetch(q); if (q.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
-      if (p === '/api/flight' && q.method === 'POST') return await flight(q, env); let m;
+      if (p === '/api/flight' && q.method === 'POST') return await flight(q, env); let m; if (p === '/api/shop' || p.startsWith('/api/shop/')) return await shop(q, env, p, J);
       if ((p === '/api/save' || p === '/api/load') && q.method === 'POST') { const raw = await q.text(); if (raw.length > 60000) return J({ error: 'too big' }, 413); let b; try { b = JSON.parse(raw); } catch { return J({ error: 'bad json' }, 400); } if (!/^[A-HJ-NP-Z2-9]{12}$/.test(b?.code || '')) return J({ error: 'bad code' }, 400);   // the code is the only key to a save
         if (p === '/api/load') { const r = await env.DB.prepare('SELECT data,at FROM saves WHERE code=?').bind(b.code).first(); return r ? J(r, 200, { 'cache-control': 'no-store' }) : J({ error: 'none' }, 404); }
         if (typeof b.data !== 'string' || b.data[0] !== '{') return J({ error: 'bad save' }, 400); await env.DB.prepare('INSERT INTO saves (code,data,at) VALUES (?1,?2,?3) ON CONFLICT(code) DO UPDATE SET data=?2, at=?3').bind(b.code, b.data, Date.now()).run(); return J({ ok: 1 }); }

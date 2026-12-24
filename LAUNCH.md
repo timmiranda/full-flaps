@@ -77,3 +77,13 @@ The narrator is Kokoro, an open voice that runs inside the video job. It costs n
 `GPU=1 node studio/render.mjs /tmp/recap-1.json recap.mp4`. This needs Chrome, ffmpeg and,
 for the voice, `pip install kokoro-onnx soundfile scipy`.
 Free-flight films: `node studio/showcase.mjs shuttle .` and then `GPU=1 node studio/render.mjs shuttle.json shuttle.mp4`.
+
+## Selling the Captain's Pass
+
+The shop stays closed until two things are set in the repository under Settings, Secrets and variables, Actions:
+- Secret `STRIPE_KEY`: a restricted key from Stripe with Checkout Sessions set to Write, and Payment Intents and Charges set to Read.
+- Variable `CONTACT`: the support email shown on the privacy and terms pages.
+
+Then run "Put the game online". The price is `cents` in `server/shop.js`. Refund in Stripe and the pass switches off within a day of the player's next visit.
+`node tests/shop.mjs` checks buying, sharing between devices and refunds without touching real money.
+The store apps never show the web checkout.
