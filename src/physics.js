@@ -139,7 +139,7 @@ export class Flight {
       if (first) this.touch = { x: this.pos[0], z: mz, sink, fpm: sink * 196.85, kt: this.ias / KT, roll: this.roll / D, pitch: pd, crab: this.hdg / D, on: onR, t: this.t };
       else this.bounces++;
       this.events.push({ touch: sink, first }); this.comp = clamp(sink / 4, .1, 1);
-      this.onGround = true; this.noseDown = false; this.pr = -.02;
+      this.onGround = true; this.td = this.t; this.noseDown = false; this.pr = -.02;
       if (sink > 2.3 && !car) { this.vel[1] = sink * .3; this.pos[1] += .05 - h; this.onGround = false; return; }
     }
     // rolling
@@ -148,7 +148,7 @@ export class Flight {
     this.roll += (0 - this.roll) * (1 - Math.exp(-dt * 5)); this.rr = 0;
     this.offRwy = !onR; const V = Math.hypot(this.vel[0], this.vel[2]);
     this.spoil = Math.min(1, this.spoil + dt * 1.6 * (f.spoil < 1 ? 1 : .2));
-    const hold = clamp(c.y, 0, 1) * clamp(qn * 1.6 - .25, 0, 1);                            // aerobrake while the wing still flies
+    const hold = !this.old && this.chute > .3 ? 0 : clamp(c.y, 0, 1) * clamp(qn * 1.6 - .25, 0, 1);                            // aerobrake while the wing still flies
     const target = hold > .05 ? this.pitch : 0, rate = (f.mil ? 5 : 3.2) * D * (1 + (car ? 2 : 0));
     if (this.pitch > target) this.pitch = Math.max(target, this.pitch - rate * dt); else if (this.pitch < 0) this.pitch = Math.min(0, this.pitch + 6 * D * dt);
     if (!this.noseDown && this.pitch < .004) { this.noseDown = true; this.events.push('nose'); }
@@ -157,7 +157,8 @@ export class Flight {
     const grip = this.wx.snow ? .5 : this.wx.wet > .5 ? .72 : 1; let a = .018 + this.brk * f.brake * grip * (this.noseDown ? 1 : .35);
     if (this.sc.day === 1) { if (this.kt > 55) a += this.brk * .1; } else if (this.rv > .01) a += f.rev * this.rv * (f.revLow ? 1 : clamp((this.kt - 15) / 45, .2, 1));   // fan reversers fade as the plane slows; propellers and the airlifter's don't
     if (this.offRwy) a += .22;
-    if (f.chute && this.noseDown && this.kt < 190 && this.chute === 0) { this.chute = .01; this.events.push('chute'); }
+    // like the real one, the chute comes out with the nose still up, and pulls it down. Flights recorded before Dec 24 (old) waited for the nose wheel.
+    if (f.chute && (this.noseDown || !this.old && this.t - this.td > 2.5) && this.kt < 190 && this.chute === 0) { this.chute = .01; this.events.push('chute'); }
     if (this.chute) { this.chute = Math.min(1, this.chute + dt * .8); a += .1 * this.chute * qn; }
     if (car) {
       // the engine below deck pays out cable and pulls back: about 100 m of run-out whatever the speed, just like the real one. It beats full power.
