@@ -2,7 +2,7 @@ name: Daily films and leaderboard check
 on:
   schedule:
     - cron: '7 5 * * *'       # just after the new flight opens (midnight Eastern in winter)
-    - cron: '41 8-23/3 * * *'  # leaderboard check every three hours
+    - cron: '41 5-23/3 * * *'  # leaderboard check every three hours; also makes the films if the night run was missed
   workflow_dispatch:
 concurrency: daily
 jobs:
@@ -19,12 +19,17 @@ jobs:
       - run: node studio/deploy.mjs prepare
       - name: Check scores
         run: node studio/daily.mjs check
+      - name: Are today's films made yet?
+        id: due
+        run: |
+          NOW=$(node -e "import('./src/data.js').then(m=>console.log(m.dayNumber()))"); HAVE=$(curl -fsS "https://fullflaps.app/films/latest.json?$RANDOM" | node -p 'JSON.parse(require("fs").readFileSync(0)).day' || echo 0)
+          echo "today is flight $NOW, films are for flight $HAVE"; if [ "$HAVE" = "$NOW" ]; then echo "make=no"; else echo "make=yes"; fi >> $GITHUB_OUTPUT
       - name: Keep the voice files between nights
-        if: github.event.schedule == '7 5 * * *' || github.event_name == 'workflow_dispatch'
+        if: steps.due.outputs.make == 'yes' || github.event_name == 'workflow_dispatch'
         uses: actions/cache@v4
         with: { path: studio/voice, key: kokoro-v1.0-fp16 }
       - name: Make and publish the films
-        if: github.event.schedule == '7 5 * * *' || github.event_name == 'workflow_dispatch'
+        if: steps.due.outputs.make == 'yes' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python3 -m venv /tmp/voice && . /tmp/voice/bin/activate && pip install -q kokoro-onnx==0.6.1 soundfile scipy
