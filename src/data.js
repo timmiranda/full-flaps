@@ -25,6 +25,17 @@ export const FLEET = {
 // The trainer's older sister: same airframe, round dials. Dealt in place of the trainer every other time it comes up.
 FLEET.classic = { ...FLEET.trainer, name: 'Kestrel 12', kind: 'Classic single-prop', note: 'Six round dials, no screens. Fly it the old way.' };
 for (const k in FLEET) FLEET[k].id = k;
+// The lowest points of the right wing (w) and the engines under it (e): metres right, up and aft of the aircraft's centre, measured from the 3D models. Whichever touches the ground takes the wing off.
+const LOW = {
+  trainer: { w: [[5.5, 1.21, -.49], [5.58, 1.26, .33]] }, commuter: { w: [[9.46, 1.19, .67], [13.5, 1.67, -1.06], [13.63, 1.75, .08]] }, bizjet: { w: [[7.81, -.8, 5.36], [13, .31, 5.75], [13.07, .36, 6.84]] },
+  narrow: { w: [[9.97, -.92, 4.41], [16.61, .3, 4.77], [16.7, .36, 6.07]], e: [[5.75, -3.2, -4.32], [5.75, -3.22, -3.42], [5.75, -3.1, -2.38]] },
+  wide: { w: [[19.36, -.69, 8.15], [22.77, -.28, 10.34], [32.2, 1.98, 13.69]], e: [[9.7, -5.14, -8.75], [9.7, -5.18, -7.26], [9.7, -4.97, -5.55]] },
+  jumbo: { w: [[20.93, -.73, 1.09], [20.8, -.73, 6.47], [29.61, 1.69, 13.61], [29.6, 1.8, 17]], e: [[11.6, -4.38, -7.37], [21.06, -3.15, 1.43], [20.8, -3.19, 3]] },
+  super: { w: [[25.84, -1.07, 2.12], [25.7, -1.07, 7.7], [38.61, 2.93, 17.28], [38.6, 3, 19.6]], e: [[14.9, -5.23, -6.72], [26, -3.91, 2.48], [25.7, -3.79, 5.26]] },
+  airlifter: { w: [[25.19, 1.41, 8.51], [25.37, 1.49, 10.78]], e: [[14.8, -1.19, -2.41], [14.8, -1.22, -1.2], [14.8, -1.08, .21]] }, wing: { w: [[25.8, .02, 9.57]] },
+  fighter: { w: [[4.75, -.05, 1.2], [4.75, -.05, 4]] }, attack: { w: [[6, -.72, -.9], [6, -.72, 1.4], [8.71, .25, -.57], [8.85, .37, .89]] }, carrierjet: { w: [[4.1, -.4, 3.62], [6.45, .08, .9], [6.45, .08, 3.7]] },
+  orbiter: { w: [[5.42, -2.15, 5.76], [11.91, -1.58, 9.73], [12.04, -1.46, 13.17], [11.31, -1.37, 14.56]] }, sst: { w: [[12.7, -.83, 16.29], [12.7, -.8, 19.7], [12.07, -.81, 20.49]] } }; LOW.classic = LOW.trainer;
+for (const k in FLEET) FLEET[k].low = LOW[k];
 const light = (id) => id === 'trainer' || id === 'classic';
 
 // Real runways and real ground (sat: 2), except the names of a few. sat: 1 is the Cape, made earlier with its own tools. L,W metres. water: 'approach' | 'sides' | 'right'

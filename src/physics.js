@@ -21,7 +21,7 @@ export class Flight {
     this.terrain = terrain || (() => 0); this.deck = this.site.carrier ? 20 : 0; if (this.site.carrier) this.wv = waves(1, seaState(this.wx), sc.windOff); this.reset();
   }
   reset() {
-    this.lv = undefined; this.scan = 0; this.crashed = false; this.dv = 0; this.offRwy = false; this.beta = 0; this.wireV = 0; this.stalling = false;                  // a restart must equal a fresh start
+    this.lv = undefined; this.strike = 0; this.scan = 0; this.crashed = false; this.dv = 0; this.offRwy = false; this.beta = 0; this.wireV = 0; this.stalling = false;                  // a restart must equal a fresh start
     const f = this.f, V = (f.glider ? 350 : f.vref * 1.06) * KT, z = f.start, gs = f.glider ? 18.5 : f.gs;
     this.t = 0; this.pos = [this.sc.offset, pathAlt(f, this.site, z) + f.gearH + this.deck + (this.sc.high || 0), z];
     const a = this.sc.windOff * D, w = this.sc.windKt * KT + (this.site.carrier ? 9 : 0);
@@ -106,7 +106,7 @@ export class Flight {
     this.dv = ((V - (this.lv ?? V)) / dt) || 0; this.lv = V;
     for (let i = 0; i < 3; i++) { this.vel[i] += acc[i] * dt; }
     const old = [...this.pos]; for (let i = 0; i < 3; i++) this.pos[i] += this.vel[i] * dt;
-    this.ground(dt, c, f, qn, lift, old);
+    this.ground(dt, c, f, qn, lift, old); if (!this.done && !(s.day >= 1 && s.day <= 5)) this.wings();   // flights 1 to 5 were flown without this
     this.vs += (this.vel[1] - this.vs) * (1 - Math.exp(-dt * 5));
     this.gs = Math.hypot(this.vel[0], this.vel[2]);
   }
@@ -172,6 +172,16 @@ export class Flight {
     this.vel[0] = vf * f0[0] + vl * -f0[1]; this.vel[2] = vf * f0[1] + vl * f0[0];
     if (!car && this.pos[2] < -this.site.L - 200) return this.finish('overrun');
     if (this.wire ? this.back > 1.5 : V < .45 && this.touch && this.lever < .3 || V < .12) { this.vel = [0, 0, 0]; this.finish(car ? 'trap' : 'stopped'); }
+  }
+  // Wings are solid: the first wingtip, or engine under a wing, to touch anything takes that wing off. This is where the metal really is, whatever the wheels are doing.
+  wings() {
+    const f = this.f, hs = f.span / 2; if (this.pos[1] - this.deck > hs + 9 && this.agl > hs + 9) return;
+    const cy = Math.cos(this.hdg), sy = Math.sin(this.hdg), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), cr = Math.cos(this.roll), sr = Math.sin(this.roll), give = f.glider ? .4 : .04 + f.span * .004;   // the shuttle flares so nose-high that its elevons all but brush the runway
+    for (const sd of [1, -1]) for (const k in f.low) for (const [px, py, pz] of f.low[k]) {
+      const x = px * sd, h = this.pos[1] - x * cp * sr + py * cp * cr - pz * sp; if (h > this.deck + 9 && this.site.carrier) continue;
+      const u = -x * sr + py * cr, a = x * cr + py * sr, g = this.groundAt(this.pos[0] + a * cy - u * sy * sp - pz * sy * cp, this.pos[2] + a * sy + u * cy * sp + pz * cy * cp);
+      if (h < g - give) { this.strike = sd; return this.crash(k === 'e' ? 'Engine strike' : 'Wingtip strike'); }
+    }
   }
   // The tailhook hangs lower than the wheels. Its tip has to cross a wire while it's on the deck, or just above it.
   snag(old, g) {
